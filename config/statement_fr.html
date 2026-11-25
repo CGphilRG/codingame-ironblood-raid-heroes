@@ -1,0 +1,110 @@
+<div class="statement-body">
+  <!-- GOAL -->
+  <div class="statement-section statement-goal">
+    <h1><span class="icon icon-goal">&nbsp;</span><span>Objectif</span></h1>
+    <div class="statement-goal-content">
+      Puzzle d'Optimisation Solo. Dirigez une escouade asym&eacute;trique de <b>H&eacute;ros</b> lors d'un raid sur un village fortifi&eacute; divis&eacute; en <b>Zones</b> : retrouvez la <b>Captive</b> cach&eacute;e, abattez le <b>Boss du Sanctuaire</b> et extrayez-vous par la <b>Sortie</b> avant la fin des tours tout en maximisant votre score !
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="statement-section statement-rules">
+    <h1><span class="icon icon-rules">&nbsp;</span><span>R&egrave;gles</span></h1>
+    <div class="statement-rules-content">
+      <p>La partie dure <const>8</const> ou <const>9</const> rounds. Chaque round comporte votre <b>Tour des H&eacute;ros</b> suivi du <b>Tour de l'IA Overlord</b>.</p>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Zones &amp; Ligne de Vue</h3>
+      <ul>
+        <li>L'ar&egrave;ne est un graphe de <var>zoneCount</var> <b>Zones</b> reli&eacute;es par des passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const> ; <const>-1</const> = mur).</li>
+        <li><b>Ligne de Vue :</b> vraie si m&ecirc;me zone, zones adjacentes, ou s'il existe une zone interm&eacute;diaire <var>mid</var> reli&eacute;e aux deux o&ugrave; ni <var>mid</var> ni la cible n'est une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>).</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">&Eacute;conomie de Gemmes &amp; Blessures</h3>
+      <ul>
+        <li>Chaque H&eacute;ros poss&egrave;de un pool unique de gemmes r&eacute;parti en 3 zones : <var>reserve</var> (d&eacute;pensables), <var>fatigue</var> (r&eacute;cup&eacute;rables par posture) et <var>wounds</var> (perdues d&eacute;finitivement).</li>
+        <li>Chaque blessure non par&eacute;e verrouille <const>1</const> gemme en <var>wounds</var>. &Agrave; <const>0</const> gemme restante, le H&eacute;ros meurt et laisse tomber la Captive s'il la portait.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Postures, Limites d'Effort &amp; G&ecirc;ne</h3>
+      <ul>
+        <li><b>ACTIVE :</b> r&eacute;cup&egrave;re <const>2</const> (+<const>1</const>/alli&eacute; mort) gemmes de <var>fatigue</var>, donne <var>freeMove</var> points de mouvement gratuits (<const>-1</const> si porteur de la Captive).</li>
+        <li><b>REST :</b> r&eacute;cup&egrave;re <const>5</const> (+<const>1</const>/alli&eacute; mort) gemmes et octroie <const>+1</const> Armure jusqu'au tour suivant, sans attaque ni d&eacute;placement.</li>
+        <li><b>G&ecirc;ne :</b> quitter une zone contenant <var>K</var> ennemis &eacute;veill&eacute;s co&ucirc;te <const>1</const> + <var>K</var> points de mouvement (<const>SCOUT</const> ignore <const>1</const> ennemi via <const>EVASIVE</const>).</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Combat d&eacute;terministe &amp; Rivi&egrave;re Runique</h3>
+      <ul>
+        <li>Touches selon le palier d'arme : <b>Jaune (<const>1</const>)</b> <var>gems</var>+(<const>1</const> si &ge;<const>3</const>) ; <b>Orange (<const>2</const>)</b> <var>gems</var>&times;<const>2</const> ; <b>Rouge (<const>3</const>)</b> <var>gems</var>&times;<const>3</const>. D&eacute;g&acirc;ts = max(<const>0</const>, <var>touches</var>&minus;<var>armure</var>).</li>
+        <li>L'Overlord active <const>0..2</const> tuiles de sa Rivi&egrave;re par tour selon leur co&ucirc;t de position (<const>1..tileCount</const>) et peut d&eacute;clencher des Renforts via <const>EVENT</const>.</li>
+      </ul>
+
+      <!-- VICTORY CONDITIONS -->
+      <div class="statement-victory-conditions">
+        <div class="icon victory"></div>
+        <div class="blk">
+          <div class="title">Conditions de Victoire</div>
+          <div class="text">
+            <ul style="padding-bottom:0">
+              <li>Trouver la Captive (<action>MANIP</action>), vaincre le Boss du Sanctuaire et atteindre la Sortie (<var>zoneType</var> = <const>3</const>) avant <var>maxRounds</var> rounds.</li>
+              <li><b>Score :</b> <const>1000</const> + <const>120</const>&times;rounds restants + <const>20</const>&times;gemmes restantes + <const>20</const>&times;ennemis tu&eacute;s + <const>50</const>&times;coffres.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEFEAT CONDITIONS -->
+      <div class="statement-lose-conditions">
+        <div class="icon lose"></div>
+        <div class="blk">
+          <div class="title">Conditions de D&eacute;faite</div>
+          <div class="text">
+            <ul style="padding-bottom:0">
+              <li>Tous les H&eacute;ros meurent, le temps expire, ou une commande malform&eacute;e / timeout survient.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTOCOL -->
+  <div class="statement-section statement-protocol">
+    <h1><span class="icon icon-protocol">&nbsp;</span><span>Entr&eacute;es / Sorties</span></h1>
+    <div class="blk">
+      <div class="title">Entr&eacute;es d'initialisation</div>
+      <div class="text">
+        <p><span class="statement-lineno">Ligne 1 :</span> 9 entiers <var>role</var>, <var>maxRounds</var>, <var>cols</var>, <var>rows</var>, <var>zoneCount</var>, <var>heroCount</var>, <var>tileCount</var>, <var>recoverRate</var>, <var>reinforcePower</var>.</p>
+        <p><span class="statement-lineno"><var>zoneCount</var> lignes suivantes :</span> <var>zoneId</var>, <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>nNorth</var>, <var>nEast</var>, <var>nSouth</var>, <var>nWest</var>.</p>
+        <p><span class="statement-lineno"><var>heroCount</var> lignes suivantes :</span> <var>initHeroId</var>, <var>archetype</var>, <var>totalGems</var>, <var>freeMove</var>, <var>meleeTier</var>, <var>rangedTier</var>, <var>heroArmor</var>, <var>exertMelee</var>, <var>exertRanged</var>.</p>
+        <p><span class="statement-lineno"><var>tileCount</var> lignes suivantes :</span> <var>initTileId</var>, <var>unitType</var>, <var>maxModels</var>, <var>maxHp</var>, <var>tileArmor</var>, <var>atkPower</var>, <var>atkRange</var>, <var>movePts</var>, <var>reinforceCost</var>.</p>
+      </div>
+    </div>
+    <div class="blk">
+      <div class="title">Entr&eacute;es d'un tour</div>
+      <div class="text">
+        <p><span class="statement-lineno">Ligne 1 :</span> <var>round</var>, <var>captiveState</var>, <var>captiveZone</var>, <var>overlordReserve</var>, <var>overlordFatigue</var>.</p>
+        <p><span class="statement-lineno"><var>heroCount</var> lignes suivantes :</span> <var>heroId</var>, <var>alive</var>, <var>heroZone</var>, <var>reserve</var>, <var>fatigue</var>, <var>wounds</var>, <var>stance</var>, <var>carrying</var>.</p>
+        <p><span class="statement-lineno"><var>tileCount</var> lignes suivantes :</span> <var>tileId</var>, <var>slotCost</var>, <var>tileState</var>, <var>dredged</var>, <var>aliveModels</var>.</p>
+        <p><span class="statement-lineno">Ligne suivante :</span> <var>activeEnemyCount</var> suivi de <var>activeEnemyCount</var> lignes : <var>enemyId</var>, <var>enemyTileId</var>, <var>enemyZone</var>, <var>enemyHp</var>, <var>slumbering</var>.</p>
+        <p><span class="statement-lineno">Ligne suivante :</span> <var>poiCount</var> suivi de <var>poiCount</var> lignes : <var>poiZone</var>, <var>poiKind</var>, <var>poiState</var>.</p>
+      </div>
+    </div>
+    <div class="blk">
+      <div class="title">Sortie pour un tour</div>
+      <div class="text">
+        <p><span class="statement-lineno">Une seule ligne</span> s&eacute;par&eacute;e par des points-virgules :</p>
+        <ul>
+          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action>, <action>MOVE <var>heroId</var> <var>zoneId</var></action>, <action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>MANIP <var>heroId</var></action>, <action>WAIT</action></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS -->
+  <div class="statement-section statement-credits">
+    <h1><span class="icon icon-credits">&nbsp;</span><span>Cr&eacute;dits</span></h1>
+    <div class="text">
+      M&eacute;caniques inspir&eacute;es du jeu de plateau <i>Conan</i> (<b>Monolith Board Games</b>, cr&eacute;&eacute; par <b>Fr&eacute;d&eacute;ric Henry</b>). Assets graphiques 100 % CC0 1.0 Universal par <b>Kenney.nl</b> et SDK <b>CodinGame Game Engine</b>.
+    </div>
+  </div>
+</div>

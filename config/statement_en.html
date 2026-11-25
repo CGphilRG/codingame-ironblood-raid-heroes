@@ -1,0 +1,144 @@
+<div class="statement-body">
+  <!-- GOAL -->
+  <div class="statement-section statement-goal">
+    <h1><span class="icon icon-goal">&nbsp;</span><span>The Goal</span></h1>
+    <div class="statement-goal-content">
+      Solo Optimization puzzle. Command an asymmetric squad of <b>Heroes</b> raiding a fortified dark-fantasy village across interconnected <b>Zones</b>: locate and rescue the hidden <b>Captive</b>, defeat the <b>Sanctum Boss</b>, and extract alive via the <b>Exit</b> before rounds expire—while maximizing your remaining gem stamina, kills, treasures, and speed!
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="statement-section statement-rules">
+    <h1><span class="icon icon-rules">&nbsp;</span><span>Rules</span></h1>
+    <div class="statement-rules-content">
+      <p>The scenario plays over <const>8</const> or <const>9</const> rounds. Each round consists of your <b>Hero Turn</b> followed immediately by the <b>Overlord AI Turn</b>.</p>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Planar Zones &amp; Line of Sight</h3>
+      <ul>
+        <li>The arena is a grid graph of <var>zoneCount</var> planar <b>Zones</b> connected by passable cardinal passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const>; <const>-1</const> indicates a wall or boundary).</li>
+        <li>All figures inside the same zone are engaged together.</li>
+        <li><b>Line of Sight (LoS):</b> Two zones have LoS if they are the same zone, directly connected neighbors, or separated by exactly one shared intermediate neighbor <var>mid</var> where neither <var>mid</var> nor the target zone is a closed <b>Hut</b> (<var>zoneType</var> = <const>1</const>).</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Hero Gem Economy &amp; Wounds</h3>
+      <ul>
+        <li>Every Hero shares a single pool of stamina/health <b>gems</b> distributed across three zones: <var>reserve</var> (spendable), <var>fatigue</var> (spent, recoverable), and <var>wounds</var> (permanently lost).</li>
+        <li>Each point of unblocked enemy damage moves <const>1</const> gem permanently into <var>wounds</var> (drained from <var>reserve</var> first, then <var>fatigue</var>). When <var>reserve</var> + <var>fatigue</var> reaches <const>0</const>, the Hero dies and drops the Captive in their current zone if carrying her.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Stances, Exertion Limits &amp; Hindrance</h3>
+      <ul>
+        <li>At the start of your turn, choose a stance per Hero via <action>STANCE <var>heroId</var> <var>ACTIVE|REST</var></action> (defaults to <const>ACTIVE</const>):
+          <ul>
+            <li><b>ACTIVE:</b> Recovers <const>2</const> (+ <const>1</const> per fallen ally) gems from <var>fatigue</var> to <var>reserve</var>, grants <var>freeMove</var> free movement points (<const>-1</const> while carrying the Captive), and allows all actions.</li>
+            <li><b>REST:</b> Recovers <const>5</const> (+ <const>1</const> per fallen ally) gems from <var>fatigue</var> to <var>reserve</var> and grants <const>+1</const> bonus Armor against enemy attacks until next round, but allows no movement, attacks, or manipulation.</li>
+          </ul>
+        </li>
+        <li><b>Exertion Limits:</b> Per turn, each Hero may spend at most <const>2</const> <var>reserve</var> gems on <action>MOVE</action>, <const>2</const> on <action>MANIP</action>, <var>exertMelee</var> on <action>MELEE</action>, and <var>exertRanged</var> on <action>RANGED</action>.</li>
+        <li><b>Hindrance:</b> Leaving a zone containing <var>K</var> awake enemy figures (<var>slumbering</var> = <const>0</const>) costs <const>1</const> + <var>K</var> movement points instead of <const>1</const> (the <const>SCOUT</const>'s <const>EVASIVE</const> skill ignores <const>1</const> enemy). Movement draws from <var>freeMove</var> first, then <var>reserve</var> gems.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Deterministic 3-Tier Combat &amp; Hero Skills</h3>
+      <ul>
+        <li>Spending <var>gems</var> on <action>MELEE</action> or <action>RANGED</action> generates deterministic hits by weapon tier: <b>Yellow (<const>1</const>):</b> <var>gems</var> + (<const>1</const> if <var>gems</var> &ge; <const>3</const>); <b>Orange (<const>2</const>):</b> <var>gems</var> &times; <const>2</const>; <b>Red (<const>3</const>):</b> <var>gems</var> &times; <const>3</const>. Damage dealt = max(<const>0</const>, <var>hits</var> &minus; target <var>armor</var>).</li>
+        <li><b>Skills:</b> <const>BARBARIAN</const> (<b>CLEAVE</b>: excess melee damage spills to another enemy in the same zone), <const>SCOUT</const> (<b>EVASIVE</b>: ignores <const>1</const> Hindrance), <const>MYSTIC</const> (<b>WARD</b>: on <const>REST</const>, restores <const>1</const> fatigue gem to an ally in the same zone), <const>HUNTRESS</const> (<b>GUARD</b>: grants <const>+1</const> armor to allies in the same zone).</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Overlord AI &amp; The Runic River</h3>
+      <ul>
+        <li>Each round, the Overlord recovers <var>recoverRate</var> gems, optionally dredges a defeated tile (<const>2</const> gems), and activates <const>0</const> to <const>2</const> River tiles paying each tile's current <var>slotCost</var> (<const>1..tileCount</var>), sliding the activated tile to the rightmost slot.</li>
+        <li>When the <const>EVENT</const> tile activates, up to <var>reinforcePower</var> reinforcement points can respawn slain minions on <var>zoneType</var> = <const>4</const> zones.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Unexecutable Actions &amp; Viewer</h3>
+      <ul>
+        <li>Syntactically valid commands whose preconditions fail (moving across a wall, exceeding exertion/reserve, attacking out of range/LoS, or <action>MANIP</action> on an empty zone) are safely ignored with a summary message.</li>
+        <li>Use the viewer's <b>RENDER MODE</b> toggle to switch between <b>RPG SPRITES</b> and <b>GEOMETRIC DEBUG</b>.</li>
+      </ul>
+
+      <!-- VICTORY CONDITIONS -->
+      <div class="statement-victory-conditions">
+        <div class="icon victory"></div>
+        <div class="blk">
+          <div class="title">Victory Conditions</div>
+          <div class="text">
+            <ul style="padding-bottom:0">
+              <li>Find the Captive inside one of the Huts (<action>MANIP</action>), slay the Sanctum Boss, and have an alive Hero carrying the Captive reach the Exit (<var>zoneType</var> = <const>3</const>) within <var>maxRounds</var> rounds.</li>
+              <li><b>Score Criterion:</b> <const>1000</const> + <const>120</const> &times; remaining rounds + <const>20</const> &times; remaining Hero gems + <const>20</const> &times; enemies slain + <const>50</const> &times; chests looted.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEFEAT CONDITIONS -->
+      <div class="statement-lose-conditions">
+        <div class="icon lose"></div>
+        <div class="blk">
+          <div class="title">Defeat Conditions</div>
+          <div class="text">
+            <ul style="padding-bottom:0">
+              <li>All Heroes are eliminated, or <var>maxRounds</var> rounds end before completing rescue and extraction.</li>
+              <li>Your program times out or outputs an unrecognized / malformed command.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTOCOL -->
+  <div class="statement-section statement-protocol">
+    <h1><span class="icon icon-protocol">&nbsp;</span><span>Game Input</span></h1>
+    <div class="blk">
+      <div class="title">Initialization Input</div>
+      <div class="text">
+        <p><span class="statement-lineno">Line 1:</span> 9 space-separated integers <var>role</var>, <var>maxRounds</var>, <var>cols</var>, <var>rows</var>, <var>zoneCount</var>, <var>heroCount</var>, <var>tileCount</var>, <var>recoverRate</var>, <var>reinforcePower</var>.</p>
+        <p><span class="statement-lineno">Next <var>zoneCount</var> lines:</span> 8 space-separated integers <var>zoneId</var>, <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>nNorth</var>, <var>nEast</var>, <var>nSouth</var>, <var>nWest</var>.</p>
+        <p><span class="statement-lineno">Next <var>heroCount</var> lines:</span> 9 space-separated values <var>initHeroId</var>, <var>archetype</var>, <var>totalGems</var>, <var>freeMove</var>, <var>meleeTier</var>, <var>rangedTier</var>, <var>heroArmor</var>, <var>exertMelee</var>, <var>exertRanged</var>.</p>
+        <p><span class="statement-lineno">Next <var>tileCount</var> lines:</span> 9 space-separated values <var>initTileId</var>, <var>unitType</var>, <var>maxModels</var>, <var>maxHp</var>, <var>tileArmor</var>, <var>atkPower</var>, <var>atkRange</var>, <var>movePts</var>, <var>reinforceCost</var>.</p>
+      </div>
+    </div>
+    <div class="blk">
+      <div class="title">Input for One Game Turn</div>
+      <div class="text">
+        <p><span class="statement-lineno">Line 1:</span> 5 space-separated integers <var>round</var>, <var>captiveState</var>, <var>captiveZone</var> (<const>-1</const> while hidden), <var>overlordReserve</var>, <var>overlordFatigue</var>.</p>
+        <p><span class="statement-lineno">Next <var>heroCount</var> lines:</span> 8 space-separated integers <var>heroId</var>, <var>alive</var>, <var>heroZone</var>, <var>reserve</var>, <var>fatigue</var>, <var>wounds</var>, <var>stance</var>, <var>carrying</var>.</p>
+        <p><span class="statement-lineno">Next <var>tileCount</var> lines:</span> 5 space-separated integers <var>tileId</var>, <var>slotCost</var>, <var>tileState</var>, <var>dredged</var>, <var>aliveModels</var>.</p>
+        <p><span class="statement-lineno">Next line:</span> an integer <var>activeEnemyCount</var>, followed by <var>activeEnemyCount</var> lines of 5 integers: <var>enemyId</var>, <var>enemyTileId</var>, <var>enemyZone</var>, <var>enemyHp</var>, <var>slumbering</var>.</p>
+        <p><span class="statement-lineno">Next line:</span> an integer <var>poiCount</var>, followed by <var>poiCount</var> lines of 3 integers: <var>poiZone</var>, <var>poiKind</var> (<const>0</const>=Hut, <const>1</const>=Chest), <var>poiState</var>.</p>
+      </div>
+    </div>
+    <div class="blk">
+      <div class="title">Output for One Game Turn</div>
+      <div class="text">
+        <p><span class="statement-lineno">A single line</span> containing semicolon-separated commands executed in order:</p>
+        <ul>
+          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action> to set a Hero's stance before actions.</li>
+          <li><action>MOVE <var>heroId</var> <var>zoneId</var></action> to move one connected zone step.</li>
+          <li><action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to strike an enemy in the same zone.</li>
+          <li><action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to shoot an enemy in Line of Sight.</li>
+          <li><action>MANIP <var>heroId</var></action> (<const>1</const> gem) to search an unsearched Hut, pick up a dropped Captive, or loot a Chest.</li>
+          <li><action>WAIT</action> to end the turn without further action.</li>
+        </ul>
+        <p>Example: <action>STANCE 0 ACTIVE; MOVE 0 5; MANIP 0; STANCE 1 ACTIVE; MOVE 1 7; MELEE 1 6 3; MSG Strike!</action></p>
+        <p>You may optionally append <action>MSG <var>text</var></action> to display a message in the viewer.</p>
+      </div>
+    </div>
+    <div class="blk">
+      <div class="title">Constraints</div>
+      <div class="text">
+        <const>12</const> &le; <var>zoneCount</var> &le; <const>16</const>, <const>2</const> &le; <var>heroCount</var> &le; <const>3</const>, <const>6</const> &le; <var>tileCount</var> &le; <const>8</const><br>
+        <const>8</const> &le; <var>maxRounds</var> &le; <const>9</const><br>
+        Response time first turn &le; <const>1000</const> ms, per turn &le; <const>50</const> ms
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS -->
+  <div class="statement-section statement-credits">
+    <h1><span class="icon icon-credits">&nbsp;</span><span>Credits</span></h1>
+    <div class="text">
+      Asymmetric Zone, Stamina Gem Pool, Wound Attrition, and River Conveyor mechanics are inspired by the board game <i>Conan</i> (<b>Monolith Board Games</b>, designed by <b>Fr&eacute;d&eacute;ric Henry</b>). All graphic assets are 100% CC0 1.0 Universal from <b>Kenney.nl</b> (<i>Tiny Dungeon</i> &amp; <i>Roguelike/RPG Pack</i>). Built with the <b>CodinGame Game Engine SDK</b>.
+    </div>
+  </div>
+</div>
