@@ -72,10 +72,12 @@ public class Referee extends AbstractReferee {
             String cmd = player.getOutputs().get(0).trim();
             engine.executeHeroTurn(cmd, heroLogs);
         } catch (TimeoutException e) {
+            viewer.showEndBanner(false, "Hero party timed out!");
             gameManager.putMetadata("Score", 0);
             gameManager.loseGame("Hero party timed out!");
             return;
         } catch (IllegalArgumentException badCmd) {
+            viewer.showEndBanner(false, "Invalid Hero command: " + badCmd.getMessage());
             gameManager.putMetadata("Score", 0);
             gameManager.loseGame("Invalid Hero command: " + badCmd.getMessage());
             return;
@@ -87,10 +89,12 @@ public class Referee extends AbstractReferee {
 
         // Check immediate Hero extraction win before Overlord responds
         if (engine.areHeroesVictorious()) {
-            viewer.refreshState(false, true);
             int score = engine.computeHeroesScore();
+            String msg = "Captive rescued and Boss defeated! Score: " + score;
+            viewer.refreshState(false, true);
+            viewer.showEndBanner(true, msg);
             gameManager.putMetadata("Score", score);
-            gameManager.winGame("Captive rescued and Boss defeated! Score: " + score);
+            gameManager.winGame(msg);
             return;
         }
 
@@ -108,10 +112,13 @@ public class Referee extends AbstractReferee {
 
         if (engine.areAllHeroesDead()) {
             int score = engine.computeHeroesScore();
+            String msg = "All Heroes fell under Overlord assault! Score: " + score;
+            viewer.showEndBanner(false, "All Heroes fell under Overlord assault!");
             gameManager.putMetadata("Score", score);
             gameManager.loseGame("All Heroes fell under Overlord assault!");
         } else if (round >= state.maxRounds) {
             int score = engine.computeHeroesScore();
+            viewer.showEndBanner(false, "Time expired before extraction! Score: " + score);
             gameManager.putMetadata("Score", score);
             gameManager.loseGame("Time expired before Heroes could escape with the Captive!");
         }
