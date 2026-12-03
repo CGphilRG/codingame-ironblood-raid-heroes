@@ -16,8 +16,8 @@
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Planar Zones &amp; Line of Sight</h3>
       <ul>
         <li>The arena is a grid graph of <var>zoneCount</var> planar <b>Zones</b> connected by passable cardinal passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const>; <const>-1</const> indicates a wall or boundary).</li>
-        <li>All figures inside the same zone are engaged together.</li>
-        <li><b>Line of Sight (LoS):</b> Two zones have LoS if they are the same zone, directly connected neighbors, or separated by exactly one shared intermediate neighbor <var>mid</var> where neither <var>mid</var> nor the target zone is a closed <b>Hut</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li>All figures inside the same zone are engaged together. Each zone also has a <b>Zone Saturation</b> occupancy cap based on miniature base size: at most <const>5</const> total living models (Heroes + enemies) in a <b>Hut</b> (<var>zoneType</var> = <const>1</const>) and <const>6</const> in open zones. No model may enter or be placed in a saturated zone.</li>
+        <li><b>Line of Sight (LoS):</b> Two zones have symmetric LoS if they are the same zone, directly connected neighbors, or separated by exactly one shared intermediate neighbor <var>mid</var> where neither the origin, <var>mid</var>, nor the target zone is a closed <b>Hut</b> (<var>zoneType</var> = <const>1</const>).</li>
       </ul>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Hero Gem Economy &amp; Wounds</h3>

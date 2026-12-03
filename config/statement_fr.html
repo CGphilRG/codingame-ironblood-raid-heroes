@@ -16,7 +16,8 @@
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Zones &amp; Ligne de Vue</h3>
       <ul>
         <li>L'ar&egrave;ne est un graphe de <var>zoneCount</var> <b>Zones</b> reli&eacute;es par des passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const> ; <const>-1</const> = mur).</li>
-        <li><b>Ligne de Vue :</b> vraie si m&ecirc;me zone, zones adjacentes, ou s'il existe une zone interm&eacute;diaire <var>mid</var> reli&eacute;e aux deux o&ugrave; ni <var>mid</var> ni la cible n'est une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li>Toutes les figurines d'une m&ecirc;me zone sont engag&eacute;es ensemble. Chaque zone poss&egrave;de &eacute;galement un seuil de <b>Saturation</b> : au plus <const>5</const> figurines vivantes (H&eacute;ros + ennemis) dans une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>) et <const>6</const> en terrain ouvert (impossible d'entrer dans une zone satur&eacute;e).</li>
+        <li><b>Ligne de Vue :</b> sym&eacute;trique : vraie si m&ecirc;me zone, zones adjacentes, ou s'il existe une zone interm&eacute;diaire <var>mid</var> reli&eacute;e aux deux o&ugrave; ni l'origine, ni <var>mid</var>, ni la cible n'est une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>).</li>
       </ul>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">&Eacute;conomie de Gemmes &amp; Blessures</h3>
