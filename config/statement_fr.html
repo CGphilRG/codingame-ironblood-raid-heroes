@@ -11,7 +11,7 @@
   <div class="statement-section statement-rules">
     <h1><span class="icon icon-rules">&nbsp;</span><span>R&egrave;gles</span></h1>
     <div class="statement-rules-content">
-      <p>La partie dure <const>8</const> ou <const>9</const> rounds. Chaque round comporte votre <b>Tour des H&eacute;ros</b> suivi du <b>Tour de l'IA Overlord</b>.</p>
+      <p>La partie dure <const>10</const> ou <const>11</const> rounds (<const>20</const>&ndash;<const>24</const> Zones). Chaque round comporte votre <b>Tour des H&eacute;ros</b> suivi du <b>Tour de l'IA Overlord</b>.</p>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Zones &amp; Ligne de Vue</h3>
       <ul>
@@ -28,7 +28,7 @@
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Postures, Limites d'Effort &amp; G&ecirc;ne</h3>
       <ul>
-        <li><b>ACTIVE :</b> r&eacute;cup&egrave;re <const>2</const> (+<const>1</const>/alli&eacute; mort) gemmes de <var>fatigue</var>, donne <var>freeMove</var> points de mouvement gratuits (<const>-1</const> si porteur de la Captive).</li>
+        <li><b>ACTIVE :</b> r&eacute;cup&egrave;re <const>2</const> (+<const>1</const>/alli&eacute; mort) gemmes de <var>fatigue</var>, donne <var>freeMove</var> PM gratuits (r&eacute;duits de <const>-1</const>/<const>-2</const> selon l'encombrement port&eacute;).</li>
         <li><b>REST :</b> r&eacute;cup&egrave;re <const>5</const> (+<const>1</const>/alli&eacute; mort) gemmes et octroie <const>+1</const> Armure jusqu'au tour suivant, sans attaque ni d&eacute;placement.</li>
         <li><b>G&ecirc;ne :</b> quitter une zone contenant <var>K</var> ennemis &eacute;veill&eacute;s co&ucirc;te <const>1</const> + <var>K</var> points de mouvement (<const>SCOUT</const> ignore <const>1</const> ennemi via <const>EVASIVE</const>).</li>
       </ul>
@@ -37,7 +37,7 @@
       <ul>
         <li>Touches selon le palier d'arme : <b>Jaune (<const>1</const>)</b> <var>gems</var>+(<const>1</const> si &ge;<const>3</const>) ; <b>Orange (<const>2</const>)</b> <var>gems</var>&times;<const>2</const> ; <b>Rouge (<const>3</const>)</b> <var>gems</var>&times;<const>3</const>. D&eacute;g&acirc;ts = max(<const>0</const>, <var>touches</var>&minus;<var>armure</var>).</li>
         <li>L'Overlord active <const>0..2</const> tuiles de sa Rivi&egrave;re par tour selon leur co&ucirc;t de position (<const>1..tileCount</const>) et peut d&eacute;clencher des Renforts via <const>EVENT</const>.</li>
-        <li><b>Coffres, Butin &amp; Encombrement :</b> D&eacute;penser <const>1</const> gemme via <action>MANIP <var>heroId</var></action> ouvre un Coffre (<const>+50</const> score) et donne un objet : <b>Potion de Vie</b> (soigne jusqu'&agrave; <const>2</const> blessures / r&eacute;cup&egrave;re <const>2</const> gemmes), <b>&Eacute;p&eacute;e Hyborienne</b> (<const>+1</const> palier m&ecirc;l&eacute;e, poids <const>2</const>) ou <b>Bouclier Cimm&eacute;rien</b> (<const>+1</const> armure, poids <const>2</const>). Capacit&eacute; max : <const>4</const> (<b>Captive</b> = <const>3</const>, objet = <const>2</const>). <action>DROP <var>heroId</var></action> (<const>0</const> gemme) pose l'objet au sol (d&eacute;pos&eacute; automatiquement si le H&eacute;ros saisit la Captive).</li>
+        <li><b>Coffres, Objets &amp; Encombrement :</b> Chaque H&eacute;ros d&eacute;bute avec un objet signature (<i>&Eacute;p&eacute;e Hyborienne</i> p.<const>2</const>, <i>Kriss</i> p.<const>1</const>, <i>B&acirc;ton de Mitra</i> p.<const>2</const>, <i>Arc bossonien</i> p.<const>2</const>). Ouvrir un Coffre (<action>MANIP <var>heroId</var></action>, <const>1</const> gemme, <const>+50</const> score) octroie : <b>Potion de vie</b> (<const>+2</const> soin/gemmes), <b>Armure de cuir</b> (p.<const>2</const>, <const>+1</const> armure), <b>Cotte de maille</b> (p.<const>3</const>, <const>+2</const> armure), <b>Hache de bataille</b> (p.<const>3</const>, <const>+1</const> m&ecirc;l&eacute;e), <b>Arbal&egrave;te</b> (p.<const>3</const>, <const>+1</const> distance) ou <b>Orbe explosif</b> (p.<const>1</const>, <const>2</const> d&eacute;g&acirc;ts de zone au l&acirc;cher). Capacit&eacute; max : <const>8</const>/<const>7</const>/<const>6</const> (<b>Captive</b> = p.<const>3</const>) ; <action>DROP <var>heroId</var></action> (<const>0</const> gemme) l&acirc;che l'objet le plus lourd.</li>
       </ul>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">L&eacute;gende des Zones &amp; Ic&ocirc;nes</h3>
@@ -48,7 +48,7 @@
         <li>&#x1F6AA; <b>Sortie (<var>zoneType</var> = <const>3</const>) :</b> Arche bleue d'extraction des H&eacute;ros (capacit&eacute; <const>6</const>).</li>
         <li>&#x1FA78; <b>Zone de Renforts (<var>zoneType</var> = <const>4</const>) :</b> Pentagramme rouge d'apparition des renforts de l'Overlord (capacit&eacute; <const>6</const>).</li>
         <li>&#x1F4E6;&#x1F451; <b>Ic&ocirc;nes d'action &amp; Captive :</b> Coffres ferm&eacute;s/ouverts ; m&eacute;daillon dor&eacute; pour la <b>Captive</b> (visible d&egrave;s sa d&eacute;couverte) ; &#x2694;&#xFE0F; <b>&Eacute;p&eacute;es crois&eacute;es</b> = attaque en m&ecirc;l&eacute;e, &#x1F3F9; <b>Fl&egrave;che enflamm&eacute;e</b> = attaque &agrave; distance, &#x1F48E; <b>Gemme &eacute;meraude</b> = r&eacute;cup&eacute;ration / manipulation / renfort.</li>
-        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Ic&ocirc;nes des panneaux H&eacute;ros &amp; Overlord (infobulle au survol) :</b> Sur les portraits <b>H&eacute;ros</b> : Gemme bleue = R&eacute;serve, Gemme ambre = Fatigue, Goutte = Blessures/Total, Bouclier = Armure, Botte ail&eacute;e = Mouvement gratuit, &Eacute;p&eacute;es = Effort max (M&ecirc;l&eacute;e/Distance), badge Captive et objet &eacute;quip&eacute;. Sur le panneau <b>Overlord</b> : Gemme rouge = R&eacute;serve, Gemme ambre = Fatigue, Fl&egrave;che verte = R&eacute;cup&eacute;ration/tour, &Eacute;clair = Activations (/2), &Eacute;toile runique = Renforts, Couronne = PV du Boss et <b>Frise des Tours (<const>8</const>&ndash;<const>9</const> tours)</b> indiquant le seuil de victoire de l'Overlord.</li>
+        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Ic&ocirc;nes des panneaux H&eacute;ros &amp; Overlord (infobulle au survol) :</b> Sur les portraits <b>H&eacute;ros</b> : Gemme bleue = R&eacute;serve, Gemme ambre = Fatigue, Goutte = Blessures/Total, Bouclier = Armure, Botte ail&eacute;e = Mouvement gratuit, &Eacute;p&eacute;es = Effort max (M&ecirc;l&eacute;e/Distance), badge Captive et objet &eacute;quip&eacute;. Sur le panneau <b>Overlord</b> : Gemme rouge = R&eacute;serve, Gemme ambre = Fatigue, Fl&egrave;che verte = R&eacute;cup&eacute;ration/tour, &Eacute;clair = Activations (/2), &Eacute;toile runique = Renforts, Couronne = PV du Boss et <b>Frise des Tours (<const>10</const>&ndash;<const>11</const> tours)</b> indiquant le seuil de victoire de l'Overlord.</li>
         <li>Activez le mode <b>GEOMETRIC DEBUG</b> (toggle <b>RENDER MODE</b>) pour afficher les identifiants de zone (<const>z0</const>, <const>HUT?</const>, <const>HUT(ok)</const>, <const>REINF</const>, <const>EXIT</const>, <const>SANCTUM</const>) et les badges d'unit&eacute;s.</li>
       </ul>
 
@@ -118,7 +118,7 @@
   <div class="statement-section statement-credits">
     <h1><span class="icon icon-credits">&nbsp;</span><span>Cr&eacute;dits</span></h1>
     <div class="text">
-      M&eacute;caniques inspir&eacute;es du jeu de plateau <i>Conan</i> (<b>Monolith Board Games</b>, cr&eacute;&eacute; par <b>Fr&eacute;d&eacute;ric Henry</b>). Assets graphiques 100 % CC0 1.0 Universal par <b>Kenney.nl</b> et SDK <b>CodinGame Game Engine</b>.
+      M&eacute;caniques inspir&eacute;es du jeu de plateau <i>Conan</i> (<b>Monolith Board Games</b>, cr&eacute;&eacute; par <b>Fr&eacute;d&eacute;ric Henry</b>). Tous les assets graphiques sont 100 % originaux. D&eacute;velopp&eacute; avec le SDK <b>CodinGame Game Engine</b>.
     </div>
   </div>
 </div>
