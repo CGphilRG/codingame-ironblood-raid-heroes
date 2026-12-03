@@ -37,6 +37,7 @@
       <ul>
         <li>Touches selon le palier d'arme : <b>Jaune (<const>1</const>)</b> <var>gems</var>+(<const>1</const> si &ge;<const>3</const>) ; <b>Orange (<const>2</const>)</b> <var>gems</var>&times;<const>2</const> ; <b>Rouge (<const>3</const>)</b> <var>gems</var>&times;<const>3</const>. D&eacute;g&acirc;ts = max(<const>0</const>, <var>touches</var>&minus;<var>armure</var>).</li>
         <li>L'Overlord active <const>0..2</const> tuiles de sa Rivi&egrave;re par tour selon leur co&ucirc;t de position (<const>1..tileCount</const>) et peut d&eacute;clencher des Renforts via <const>EVENT</const>.</li>
+        <li><b>Coffres, Butin &amp; Encombrement :</b> D&eacute;penser <const>1</const> gemme via <action>MANIP <var>heroId</var></action> ouvre un Coffre (<const>+50</const> score) et donne un objet : <b>Potion de Vie</b> (soigne jusqu'&agrave; <const>2</const> blessures / r&eacute;cup&egrave;re <const>2</const> gemmes), <b>&Eacute;p&eacute;e Hyborienne</b> (<const>+1</const> palier m&ecirc;l&eacute;e, poids <const>2</const>) ou <b>Bouclier Cimm&eacute;rien</b> (<const>+1</const> armure, poids <const>2</const>). Capacit&eacute; max : <const>4</const> (<b>Captive</b> = <const>3</const>, objet = <const>2</const>). <action>DROP <var>heroId</var></action> (<const>0</const> gemme) pose l'objet au sol (d&eacute;pos&eacute; automatiquement si le H&eacute;ros saisit la Captive).</li>
       </ul>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">L&eacute;gende des Zones &amp; Ic&ocirc;nes</h3>
@@ -47,7 +48,7 @@
         <li>&#x1F6AA; <b>Sortie (<var>zoneType</var> = <const>3</const>) :</b> Arche bleue d'extraction des H&eacute;ros (capacit&eacute; <const>6</const>).</li>
         <li>&#x1FA78; <b>Zone de Renforts (<var>zoneType</var> = <const>4</const>) :</b> Pentagramme rouge d'apparition des renforts de l'Overlord (capacit&eacute; <const>6</const>).</li>
         <li>&#x1F4E6;&#x1F451; <b>Ic&ocirc;nes d'action &amp; Captive :</b> Coffres ferm&eacute;s/ouverts ; m&eacute;daillon dor&eacute; pour la <b>Captive</b> (visible d&egrave;s sa d&eacute;couverte) ; &#x2694;&#xFE0F; <b>&Eacute;p&eacute;es crois&eacute;es</b> = attaque en m&ecirc;l&eacute;e, &#x1F3F9; <b>Fl&egrave;che enflamm&eacute;e</b> = attaque &agrave; distance, &#x1F48E; <b>Gemme &eacute;meraude</b> = r&eacute;cup&eacute;ration / manipulation / renfort.</li>
-        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Ic&ocirc;nes des panneaux H&eacute;ros &amp; Overlord (infobulle au survol) :</b> Sur les portraits <b>H&eacute;ros</b> : Gemme bleue = R&eacute;serve, Gemme ambre = Fatigue, Goutte = Blessures/Total, Bouclier = Armure, Botte ail&eacute;e = Mouvement gratuit, &Eacute;p&eacute;es = Effort max (M&ecirc;l&eacute;e/Distance). Sur le portrait <b>Overlord</b> : Gemme rouge = R&eacute;serve, Gemme ambre = Fatigue, Fl&egrave;che verte = R&eacute;cup&eacute;ration/tour, &Eacute;clair = Activations (/2), &Eacute;toile runique = Points de renfort, Couronne = PV du Boss.</li>
+        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Ic&ocirc;nes des panneaux H&eacute;ros &amp; Overlord (infobulle au survol) :</b> Sur les portraits <b>H&eacute;ros</b> : Gemme bleue = R&eacute;serve, Gemme ambre = Fatigue, Goutte = Blessures/Total, Bouclier = Armure, Botte ail&eacute;e = Mouvement gratuit, &Eacute;p&eacute;es = Effort max (M&ecirc;l&eacute;e/Distance), badge Captive et objet &eacute;quip&eacute;. Sur le panneau <b>Overlord</b> : Gemme rouge = R&eacute;serve, Gemme ambre = Fatigue, Fl&egrave;che verte = R&eacute;cup&eacute;ration/tour, &Eacute;clair = Activations (/2), &Eacute;toile runique = Renforts, Couronne = PV du Boss et <b>Frise des Tours (<const>8</const>&ndash;<const>9</const> tours)</b> indiquant le seuil de victoire de l'Overlord.</li>
         <li>Activez le mode <b>GEOMETRIC DEBUG</b> (toggle <b>RENDER MODE</b>) pour afficher les identifiants de zone (<const>z0</const>, <const>HUT?</const>, <const>HUT(ok)</const>, <const>REINF</const>, <const>EXIT</const>, <const>SANCTUM</const>) et les badges d'unit&eacute;s.</li>
       </ul>
 
@@ -107,7 +108,7 @@
       <div class="text">
         <p><span class="statement-lineno">Une seule ligne</span> s&eacute;par&eacute;e par des points-virgules :</p>
         <ul>
-          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action>, <action>MOVE <var>heroId</var> <var>zoneId</var></action>, <action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>MANIP <var>heroId</var></action>, <action>WAIT</action></li>
+          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action>, <action>MOVE <var>heroId</var> <var>zoneId</var></action>, <action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>MANIP <var>heroId</var></action> (hutte/coffre/captive/objet au sol), <action>DROP <var>heroId</var></action> (<const>0</const> gemme), <action>WAIT</action></li>
         </ul>
       </div>
     </div>

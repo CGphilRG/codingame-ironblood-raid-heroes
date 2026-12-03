@@ -42,6 +42,7 @@
       <ul>
         <li>Spending <var>gems</var> on <action>MELEE</action> or <action>RANGED</action> generates deterministic hits by weapon tier: <b>Yellow (<const>1</const>):</b> <var>gems</var> + (<const>1</const> if <var>gems</var> &ge; <const>3</const>); <b>Orange (<const>2</const>):</b> <var>gems</var> &times; <const>2</const>; <b>Red (<const>3</const>):</b> <var>gems</var> &times; <const>3</const>. Damage dealt = max(<const>0</const>, <var>hits</var> &minus; target <var>armor</var>).</li>
         <li><b>Skills:</b> <const>BARBARIAN</const> (<b>CLEAVE</b>: excess melee damage spills to another enemy in the same zone), <const>SCOUT</const> (<b>EVASIVE</b>: ignores <const>1</const> Hindrance), <const>MYSTIC</const> (<b>WARD</b>: on <const>REST</const>, restores <const>1</const> fatigue gem to an ally in the same zone), <const>HUNTRESS</const> (<b>GUARD</b>: grants <const>+1</const> armor to allies in the same zone).</li>
+        <li><b>Chests, Loot &amp; Encumbrance:</b> Spending <const>1</const> reserve gem (<const>1</const> manip exertion) with <action>MANIP <var>heroId</var></action> opens a Chest (<const>+50</const> score) and grants deterministic loot: <b>Life Potion</b> (heals up to <const>2</const> wounds / recovers <const>2</const> gems), <b>Hyborian Sword</b> (<const>+1</const> melee tier, weight <const>2</const>), or <b>Cimmerian Shield</b> (<const>+1</const> armor, weight <const>2</const>). Each Hero has carry capacity <const>4</const> (<b>Captive</b> = weight <const>3</const>; gear = weight <const>2</const>). Use <action>DROP <var>heroId</var></action> (<const>0</const> gems) to drop gear onto your zone; rescuing the Captive auto-drops gear if over weight.</li>
       </ul>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Overlord AI &amp; The Runic River</h3>
@@ -64,7 +65,7 @@
         <li>&#x1F6AA; <b>Exit (<var>zoneType</var> = <const>3</const>):</b> Blue extraction archway used by Heroes to escape with the Captive; capacity <const>6</const> models.</li>
         <li>&#x1FA78; <b>Reinforcement (<var>zoneType</var> = <const>4</const>):</b> Crimson spawn pentagram where slain Overlord minions return via <action>EVENT</action> reinforcements; capacity <const>6</const> models.</li>
         <li>&#x1F4E6;&#x1F451; <b>Props, Captive &amp; Action Icons:</b> Closed/open chests track loot; the golden-ringed <b>Captive</b> medallion appears when dropped or carried; &#x2694;&#xFE0F; <b>Crossed Steel Blades</b> mark a Melee strike, a &#x1F3F9; <b>Flaming Bolt</b> marks a Ranged attack, and a &#x1F48E; <b>Glowing Emerald Gem</b> marks Gem Recovery, <action>MANIP</action>, or <action>REINFORCE</action>.</li>
-        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Hero &amp; Overlord Card Icons (Hover for Live Tooltips):</b> On <b>Hero</b> portraits: Blue Gem = Reserve, Amber Gem = Fatigue, Blood Drop = Wounds/Total, Shield = Armor, Winged Boot = FreeMove, Swords = Exertion (Melee/Ranged). On the <b>Overlord</b> portrait: Red Gem = Reserve, Amber Gem = Fatigue, Emerald Arrow = +Recovery/Turn, Lightning = Activations (/2), Arcane Star = Reinforce Points, Crown = Boss HP.</li>
+        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Hero &amp; Overlord Card Icons (Hover for Live Tooltips):</b> On <b>Hero</b> portraits: Blue Gem = Reserve, Amber Gem = Fatigue, Blood Drop = Wounds/Total, Shield = Armor, Winged Boot = FreeMove, Swords = Exertion (Melee/Ranged); carrying the Captive adds her golden badge and gear adds a yellow tag. On the <b>Overlord</b> panel: Red Gem = Reserve, Amber Gem = Fatigue, Emerald Arrow = +Recovery/Turn, Lightning = Activations (/2), Arcane Star = Reinforce Points, Crown = Boss HP, plus the <const>8</const>&ndash;<const>9</const> round <b>Turn Track</b> (Overlord wins at end of final round).</li>
       </ul>
 
       <!-- VICTORY CONDITIONS -->
@@ -128,7 +129,8 @@
           <li><action>MOVE <var>heroId</var> <var>zoneId</var></action> to move one connected zone step.</li>
           <li><action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to strike an enemy in the same zone.</li>
           <li><action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to shoot an enemy in Line of Sight.</li>
-          <li><action>MANIP <var>heroId</var></action> (<const>1</const> gem) to search an unsearched Hut, pick up a dropped Captive, or loot a Chest.</li>
+          <li><action>MANIP <var>heroId</var></action> (<const>1</const> gem) to search an unsearched Hut, pick up a dropped Captive or ground item, or open a Chest (heals <const>2</const> or equips Sword/Shield).</li>
+          <li><action>DROP <var>heroId</var></action> (<const>0</const> gems) to drop carried gear onto the current zone to free weight for the Captive.</li>
           <li><action>WAIT</action> to end the turn without further action.</li>
         </ul>
         <p>Example: <action>STANCE 0 ACTIVE; MOVE 0 5; MANIP 0; STANCE 1 ACTIVE; MOVE 1 7; MELEE 1 6 3; MSG Strike!</action></p>
