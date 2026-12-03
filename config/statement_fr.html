@@ -39,6 +39,17 @@
         <li>L'Overlord active <const>0..2</const> tuiles de sa Rivi&egrave;re par tour selon leur co&ucirc;t de position (<const>1..tileCount</const>) et peut d&eacute;clencher des Renforts via <const>EVENT</const>.</li>
       </ul>
 
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">L&eacute;gende des Zones &amp; Ic&ocirc;nes</h3>
+      <ul>
+        <li><b>Clairi&egrave;re (<var>zoneType</var> = <const>0</const>) :</b> Cour pav&eacute;e ouverte (capacit&eacute; <const>6</const>, Ligne de Vue libre).</li>
+        <li><b>Hutte (<var>zoneType</var> = <const>1</const>) :</b> Toit en bois ferm&eacute; (capacit&eacute; <const>5</const>, bloque la Ligne de Vue). Une torche allum&eacute;e indique une Hutte &agrave; fouiller ; att&eacute;nu&eacute;e, elle a d&eacute;j&agrave; &eacute;t&eacute; fouill&eacute;e.</li>
+        <li><b>Sanctuaire (<var>zoneType</var> = <const>2</const>) :</b> Salle runique violette abritant le Boss (capacit&eacute; <const>6</const>).</li>
+        <li><b>Sortie (<var>zoneType</var> = <const>3</const>) :</b> Arche bleue d'extraction des H&eacute;ros (capacit&eacute; <const>6</const>).</li>
+        <li><b>Zone de Renforts (<var>zoneType</var> = <const>4</const>) :</b> Pentagramme rouge d'apparition des renforts de l'Overlord (capacit&eacute; <const>6</const>).</li>
+        <li><b>Ic&ocirc;nes d'action &amp; Captive :</b> Coffres ferm&eacute;s/ouverts ; m&eacute;daillon dor&eacute; pour la <b>Captive</b> (visible d&egrave;s sa d&eacute;couverte) ; <b>&Eacute;p&eacute;es crois&eacute;es</b> = attaque en m&ecirc;l&eacute;e, <b>Fl&egrave;che enflamm&eacute;e</b> = attaque &agrave; distance, <b>Gemme &eacute;meraude</b> = r&eacute;cup&eacute;ration / manipulation / renfort.</li>
+        <li>Activez le mode <b>GEOMETRIC DEBUG</b> (toggle <b>RENDER MODE</b>) pour afficher les identifiants de zone (<const>z0</const>, <const>HUT?</const>, <const>HUT(ok)</const>, <const>REINF</const>, <const>EXIT</const>, <const>SANCTUM</const>) et les badges d'unit&eacute;s.</li>
+      </ul>
+
       <!-- VICTORY CONDITIONS -->
       <div class="statement-victory-conditions">
         <div class="icon victory"></div>
