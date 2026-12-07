@@ -1,58 +1,118 @@
 <div class="statement-body">
-  <!-- GOAL -->
+  <!-- 1. APERCU -->
   <div class="statement-section statement-goal">
-    <h1><span class="icon icon-goal">&nbsp;</span><span>Objectif</span></h1>
+    <h1><span class="icon icon-goal">&nbsp;</span><span>1. Objectif &amp; Aper&ccedil;u</span></h1>
     <div class="statement-goal-content">
-      Puzzle d'Optimisation Solo. Dirigez une escouade asym&eacute;trique de <b>H&eacute;ros</b> lors d'un raid sur un village fortifi&eacute; divis&eacute; en <b>Zones</b> : retrouvez la <b>Captive</b> cach&eacute;e, abattez le <b>Boss du Sanctuaire</b> et extrayez-vous par la <b>Sortie</b> avant la fin des tours tout en maximisant votre score !
+      <p><b>Captives Raid: Heroes</b> est un puzzle d'optimisation solo o&ugrave; vous dirigez une escouade asym&eacute;trique de <b>H&eacute;ros</b> infiltrant un village fortifi&eacute; d&eacute;fendu par une IA <b>Overlord</b>.</p>
+      <ul>
+        <li><b>R&ocirc;le &amp; Adversaire :</b> vous commandez <var>heroCount</var> = <const>2</const> ou <const>3</const> H&eacute;ros face aux sbires et au <b>Boss du Sanctuaire</b> de l'Overlord.</li>
+        <li><b>Objectif :</b> fouiller les Huttes pour retrouver et porter la <b>Captive</b> cach&eacute;e, abattre le <b>Boss du Sanctuaire</b> et sortir vivant par la zone <b>Sortie</b> avant la fin des tours.</li>
+        <li><b>Dur&eacute;e :</b> <const>10</const> ou <const>11</const> rounds (<var>maxRounds</var>).</li>
+      </ul>
     </div>
   </div>
 
-  <!-- RULES -->
+  <!-- REGLES -->
   <div class="statement-section statement-rules">
     <h1><span class="icon icon-rules">&nbsp;</span><span>R&egrave;gles</span></h1>
     <div class="statement-rules-content">
-      <p>La partie dure <const>10</const> ou <const>11</const> rounds (<const>20</const>&ndash;<const>24</const> Zones). Chaque round comporte votre <b>Tour des H&eacute;ros</b> suivi du <b>Tour de l'IA Overlord</b>.</p>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Zones &amp; Ligne de Vue</h3>
+      <!-- 2. PLATEAU -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">2. Plateau : Zones vs Tuiles de Rivi&egrave;re</h3>
+      <p>Distinction importante entre <b>Zone</b> et <b>Tuile</b> :</p>
       <ul>
-        <li>L'ar&egrave;ne est un graphe de <var>zoneCount</var> <b>Zones</b> reli&eacute;es par des passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const> ; <const>-1</const> = mur).</li>
-        <li>Toutes les figurines d'une m&ecirc;me zone sont engag&eacute;es ensemble. Chaque zone poss&egrave;de &eacute;galement un seuil de <b>Saturation</b> : au plus <const>5</const> figurines vivantes (H&eacute;ros + ennemis) dans une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>) et <const>6</const> en terrain ouvert (impossible d'entrer dans une zone satur&eacute;e).</li>
-        <li><b>Ligne de Vue :</b> sym&eacute;trique : vraie si m&ecirc;me zone, zones adjacentes, ou s'il existe une zone interm&eacute;diaire <var>mid</var> reli&eacute;e aux deux o&ugrave; ni l'origine, ni <var>mid</var>, ni la cible n'est une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li><b>Zone :</b> salle ou cour sur la grille <var>cols</var> &times; <var>rows</var> (<var>zoneId</var> = <var>gy</var> &times; <var>cols</var> + <var>gx</var>). Les passages ouverts (Nord, Est, Sud, Ouest) sont encod&eacute;s par le masque binaire 4 bits <var>exitsMask</var> (<const>1</const> = ouvert, <const>0</const> = mur).</li>
+        <li><b>Tuile de Rivi&egrave;re :</b> carte de commandement dans la file du bas (<b>Rivi&egrave;re Runique</b>) permettant &agrave; l'Overlord d'activer un groupe d'unit&eacute;s ou <const>EVENT</const>.</li>
+        <li><b>Saturation :</b> chaque zone a une capacit&eacute; maximale d'<b>unit&eacute;s</b> vivantes (H&eacute;ros + ennemis). Aucune unit&eacute; ne peut entrer ni appara&icirc;tre dans une zone satur&eacute;e.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">&Eacute;conomie de Gemmes &amp; Blessures</h3>
+      <table style="border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: left;">Type (<var>zoneType</var>)</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Capacit&eacute;</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Ligne de Vue</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: left;">R&ocirc;le &amp; Rep&egrave;re visuel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F3F0; <b>Clairi&egrave;re</b> (<const>0</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> unit&eacute;s</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Libre</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Cour pav&eacute;e ouverte ; peut contenir un Coffre.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F6D6; <b>Hutte</b> (<const>1</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>5</const> unit&eacute;s</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Bloqu&eacute;e</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Une Hutte cache la Captive. Torche vive = &agrave; fouiller ; att&eacute;nu&eacute;e = fouill&eacute;e.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F52E; <b>Sanctuaire</b> (<const>2</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> unit&eacute;s</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Libre</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Salle runique violette o&ugrave; d&eacute;bute le Boss.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F6AA; <b>Sortie</b> (<const>3</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> unit&eacute;s</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Libre</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Arche bleue de d&eacute;part et d'extraction des H&eacute;ros.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1FA78; <b>Renforts</b> (<const>4</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> unit&eacute;s</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Libre</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Pentagramme rouge d'invocation des renforts Overlord.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 3. UNITES -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">3. Unit&eacute;s &amp; Caract&eacute;ristiques</h3>
       <ul>
-        <li>Chaque H&eacute;ros poss&egrave;de un pool unique de gemmes r&eacute;parti en 3 zones : <var>reserve</var> (d&eacute;pensables), <var>fatigue</var> (r&eacute;cup&eacute;rables par posture) et <var>wounds</var> (perdues d&eacute;finitivement).</li>
-        <li>Chaque blessure non par&eacute;e verrouille <const>1</const> gemme en <var>wounds</var>. &Agrave; <const>0</const> gemme restante, le H&eacute;ros meurt et laisse tomber la Captive s'il la portait.</li>
+        <li><b>BARBARIAN :</b> <const>13</const> gemmes, <const>2</const> PM, M&ecirc;l&eacute;e Rouge (<const>3</const>), Armure <const>1</const>, charge max <const>8</const>, comp&eacute;tence <b>CLEAVE</b>, arme <i>&Eacute;p&eacute;e Hyborienne</i> (p.<const>2</const>).</li>
+        <li><b>SCOUT :</b> <const>12</const> gemmes, <const>3</const> PM, M&ecirc;l&eacute;e Orange (<const>2</const>) / Distance Jaune (<const>1</const>), Armure <const>0</const>, charge max <const>6</const>, comp&eacute;tence <b>EVASIVE</b> (ignore <const>1</const> G&ecirc;ne), arme <i>Kriss</i> (p.<const>1</const>).</li>
+        <li><b>MYSTIC :</b> <const>12</const> gemmes, <const>2</const> PM, M&ecirc;l&eacute;e Jaune (<const>1</const>) / Distance Rouge (<const>3</const>), Armure <const>0</const>, charge max <const>6</const>, comp&eacute;tence <b>WARD</b> (soigne <const>1</const> fatigue alli&eacute;e sur <const>REST</const>), arme <i>B&acirc;ton de Mitra</i> (p.<const>2</const>).</li>
+        <li><b>HUNTRESS :</b> <const>12</const> gemmes, <const>2</const> PM, M&ecirc;l&eacute;e Orange (<const>2</const>) / Distance Orange (<const>2</const>), Armure <const>1</const>, charge max <const>7</const>, comp&eacute;tence <b>GUARD</b> (<const>+1</const> armure aux alli&eacute;s de la zone), arme <i>Arc bossonien</i> (p.<const>2</const>).</li>
+        <li><b>Unit&eacute;s Overlord :</b> <const>GUARD</const> (<const>2</const> u., <const>2</const> PV, Arm.<const>1</const>, Atq <const>3</const> M&ecirc;l&eacute;e), <const>ARCHER</const> (<const>2</const> u., <const>1</const> PV, Arm.<const>0</const>, Atq <const>3</const> LdV), <const>BEAST</const> (<const>2</const> u., <const>2</const> PV, Arm.<const>0</const>, Atq <const>2</const>, Mvt <const>3</const>), <const>BRUTE</const> (<const>1</const> u., <const>5</const> PV, Arm.<const>2</const>, Atq <const>4</const>), <const>BOSS</const> (<const>1</const> u., <const>10</const> PV, Arm.<const>2</const>, Atq <const>4</const> LdV).</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Postures, Limites d'Effort &amp; G&ecirc;ne</h3>
+      <!-- 4. ORDRE DES EVENEMENTS -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">4. D&eacute;roulement d'un Tour</h3>
       <ul>
-        <li><b>ACTIVE :</b> r&eacute;cup&egrave;re <const>2</const> (+<const>1</const>/alli&eacute; mort) gemmes de <var>fatigue</var>, donne <var>freeMove</var> PM gratuits (r&eacute;duits de <const>-1</const>/<const>-2</const> selon l'encombrement port&eacute;).</li>
-        <li><b>REST :</b> r&eacute;cup&egrave;re <const>5</const> (+<const>1</const>/alli&eacute; mort) gemmes et octroie <const>+1</const> Armure jusqu'au tour suivant, sans attaque ni d&eacute;placement.</li>
-        <li><b>G&ecirc;ne :</b> quitter une zone contenant <var>K</var> ennemis &eacute;veill&eacute;s co&ucirc;te <const>1</const> + <var>K</var> points de mouvement (<const>SCOUT</const> ignore <const>1</const> ennemi via <const>EVASIVE</const>).</li>
+        <li><b>1. Tour des H&eacute;ros :</b> r&eacute;solution des postures (<const>ACTIVE</const>/<const>REST</const>) et r&eacute;cup&eacute;ration de gemmes, puis ex&eacute;cution ordonn&eacute;e des ordres <action>MOVE</action>, <action>MELEE</action>, <action>RANGED</action>, <action>MANIP</action>, <action>DROP</action>.</li>
+        <li><b>2. Contr&ocirc;le de victoire :</b> victoire imm&eacute;diate si le Boss est mort et qu'un H&eacute;ros vivant portant la Captive est sur la Sortie.</li>
+        <li><b>3. Tour de l'IA Overlord :</b> r&eacute;cup&eacute;ration de <var>recoverRate</var> gemmes, dragage optionnel (<const>2</const> gemmes), activation de <const>0..2</const> tuiles et renforts <const>EVENT</const>.</li>
+        <li><b>4. Fin de round :</b> d&eacute;faite si tous les H&eacute;ros meurent ou si le round <var>maxRounds</var> se termine sans extraction.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Combat d&eacute;terministe &amp; Rivi&egrave;re Runique</h3>
+      <!-- 5. COMBAT & MOUVEMENT -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">5. Combat, Mouvement, Butin &amp; Encombrement</h3>
       <ul>
-        <li>Touches selon le palier d'arme : <b>Jaune (<const>1</const>)</b> <var>gems</var>+(<const>1</const> si &ge;<const>3</const>) ; <b>Orange (<const>2</const>)</b> <var>gems</var>&times;<const>2</const> ; <b>Rouge (<const>3</const>)</b> <var>gems</var>&times;<const>3</const>. D&eacute;g&acirc;ts = max(<const>0</const>, <var>touches</var>&minus;<var>armure</var>).</li>
-        <li>L'Overlord active <const>0..2</const> tuiles de sa Rivi&egrave;re par tour selon leur co&ucirc;t de position (<const>1..tileCount</const>) et peut d&eacute;clencher des Renforts via <const>EVENT</const>.</li>
-        <li><b>Coffres, Objets &amp; Encombrement :</b> Chaque H&eacute;ros d&eacute;bute avec un objet signature (<i>&Eacute;p&eacute;e Hyborienne</i> p.<const>2</const>, <i>Kriss</i> p.<const>1</const>, <i>B&acirc;ton de Mitra</i> p.<const>2</const>, <i>Arc bossonien</i> p.<const>2</const>). Ouvrir un Coffre (<action>MANIP <var>heroId</var></action>, <const>1</const> gemme, <const>+50</const> score) octroie : <b>Potion de vie</b> (<const>+2</const> soin/gemmes), <b>Armure de cuir</b> (p.<const>2</const>, <const>+1</const> armure), <b>Cotte de maille</b> (p.<const>3</const>, <const>+2</const> armure), <b>Hache de bataille</b> (p.<const>3</const>, <const>+1</const> m&ecirc;l&eacute;e), <b>Arbal&egrave;te</b> (p.<const>3</const>, <const>+1</const> distance) ou <b>Orbe explosif</b> (p.<const>1</const>, <const>2</const> d&eacute;g&acirc;ts de zone au l&acirc;cher). Capacit&eacute; max : <const>8</const>/<const>7</const>/<const>6</const> (<b>Captive</b> = p.<const>3</const>) ; <action>DROP <var>heroId</var></action> (<const>0</const> gemme) l&acirc;che l'objet le plus lourd.</li>
+        <li><b>G&ecirc;ne :</b> quitter une zone avec <var>K</var> ennemis &eacute;veill&eacute;s co&ucirc;te <const>1</const> + <var>K</var> points de mouvement (<const>SCOUT</const> ignore <const>1</const>).</li>
+        <li><b>Ligne de Vue (LdV) :</b> sym&eacute;trique : vraie si m&ecirc;me zone, voisines, ou via une zone interm&eacute;diaire ouverte <var>mid</var> sans qu'aucune des trois ne soit une <b>Hutte</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li><b>Combat &agrave; 3 paliers :</b> <b>Jaune (<const>1</const>)</b> <var>gems</var>+(<const>1</const> si &ge;<const>3</const>) ; <b>Orange (<const>2</const>)</b> <var>gems</var>&times;<const>2</const> ; <b>Rouge (<const>3</const>)</b> <var>gems</var>&times;<const>3</const>. D&eacute;g&acirc;ts = max(<const>0</const>, <var>touches</var>&minus;<var>armure</var>).</li>
+        <li><b>Coffres &amp; Encombrement :</b> ouvrir un Coffre (<action>MANIP</action>, <const>1</const> gemme, <const>+50</const> score) donne : <b>Potion de vie</b> (p.<const>0</const>, <const>+2</const> gemmes), <b>Armure de cuir</b> (p.<const>2</const>, <const>+1</const> armure), <b>Cotte de maille</b> (p.<const>3</const>, <const>+2</const> armure), <b>Hache de bataille</b> (p.<const>3</const>, <const>+1</const> m&ecirc;l&eacute;e), <b>Arbal&egrave;te</b> (p.<const>3</const>, <const>+1</const> distance) ou <b>Orbe explosif</b> (p.<const>1</const>, <const>2</const> d&eacute;g&acirc;ts AoE au <action>DROP</action>). Charge max : <const>8</const>/<const>7</const>/<const>6</const> (<b>Captive</b> = p.<const>3</const>), malus <const>-1</const>/<const>-2</const> PM &agrave; partir de <var>maxWeight</var><const>-2</const>.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">L&eacute;gende des Zones &amp; Ic&ocirc;nes</h3>
+      <!-- 6. ECONOMIE -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">6. &Eacute;conomie de Gemmes &amp; Rivi&egrave;re Runique</h3>
       <ul>
-        <li>&#x1F3F0; <b>Clairi&egrave;re (<var>zoneType</var> = <const>0</const>) :</b> Cour pav&eacute;e ouverte (capacit&eacute; <const>6</const>, Ligne de Vue libre).</li>
-        <li>&#x1F6D6;&#x1F525; <b>Hutte (<var>zoneType</var> = <const>1</const>) :</b> Toit en bois ferm&eacute; (capacit&eacute; <const>5</const>, bloque la Ligne de Vue). Une torche allum&eacute;e indique une Hutte &agrave; fouiller ; att&eacute;nu&eacute;e, elle a d&eacute;j&agrave; &eacute;t&eacute; fouill&eacute;e.</li>
-        <li>&#x1F52E; <b>Sanctuaire (<var>zoneType</var> = <const>2</const>) :</b> Salle runique violette abritant le Boss (capacit&eacute; <const>6</const>).</li>
-        <li>&#x1F6AA; <b>Sortie (<var>zoneType</var> = <const>3</const>) :</b> Arche bleue d'extraction des H&eacute;ros (capacit&eacute; <const>6</const>).</li>
-        <li>&#x1FA78; <b>Zone de Renforts (<var>zoneType</var> = <const>4</const>) :</b> Pentagramme rouge d'apparition des renforts de l'Overlord (capacit&eacute; <const>6</const>).</li>
-        <li>&#x1F4E6;&#x1F451; <b>Ic&ocirc;nes d'action &amp; Captive :</b> Coffres ferm&eacute;s/ouverts ; m&eacute;daillon dor&eacute; pour la <b>Captive</b> (visible d&egrave;s sa d&eacute;couverte) ; &#x2694;&#xFE0F; <b>&Eacute;p&eacute;es crois&eacute;es</b> = attaque en m&ecirc;l&eacute;e, &#x1F3F9; <b>Fl&egrave;che enflamm&eacute;e</b> = attaque &agrave; distance, &#x1F48E; <b>Gemme &eacute;meraude</b> = r&eacute;cup&eacute;ration / manipulation / renfort.</li>
-        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Ic&ocirc;nes des panneaux H&eacute;ros &amp; Overlord (infobulle au survol) :</b> Sur les portraits <b>H&eacute;ros</b> : Gemme bleue = R&eacute;serve, Gemme ambre = Fatigue, Goutte = Blessures/Total, Bouclier = Armure, Botte ail&eacute;e = Mouvement gratuit, &Eacute;p&eacute;es = Effort max (M&ecirc;l&eacute;e/Distance), badge Captive et objet &eacute;quip&eacute;. Sur le panneau <b>Overlord</b> : Gemme rouge = R&eacute;serve, Gemme ambre = Fatigue, Fl&egrave;che verte = R&eacute;cup&eacute;ration/tour, &Eacute;clair = Activations (/2), &Eacute;toile runique = Renforts, Couronne = PV du Boss et <b>Frise des Tours (<const>10</const>&ndash;<const>11</const> tours)</b> indiquant le seuil de victoire de l'Overlord.</li>
-        <li>Activez le mode <b>GEOMETRIC DEBUG</b> (toggle <b>RENDER MODE</b>) pour afficher les identifiants de zone (<const>z0</const>, <const>HUT?</const>, <const>HUT(ok)</const>, <const>REINF</const>, <const>EXIT</const>, <const>SANCTUM</const>) et les badges d'unit&eacute;s.</li>
+        <li><b>Gemmes H&eacute;ros :</b> r&eacute;parties en <var>reserve</var>, <var>fatigue</var> et <var>wounds</var>. Chaque d&eacute;g&acirc;t subi verrouille <const>1</const> gemme en <var>wounds</var> ; &agrave; <const>0</const> restante, le H&eacute;ros tombe et l&acirc;che la Captive.</li>
+        <li><b>Postures :</b> <const>ACTIVE</const> (+<const>2</const> gemmes, +PM gratuits) ; <const>REST</const> (+<const>5</const> gemmes, <const>+1</const> Armure, sans autre action).</li>
+        <li><b>Overlord :</b> r&eacute;cup&egrave;re <var>recoverRate</var> gemmes/tour et paie le co&ucirc;t de position (<const>1..tileCount</var>) des tuiles activ&eacute;es, qui glissent ensuite tout &agrave; droite.</li>
       </ul>
 
-      <!-- VICTORY CONDITIONS -->
+      <!-- 7. ACTIONS -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">7. Actions disponibles &amp; Viewer</h3>
+      <ul>
+        <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action>, <action>MOVE <var>heroId</var> <var>zoneId</var></action>, <action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>MANIP <var>heroId</var></action>, <action>DROP <var>heroId</var></action>, <action>WAIT</action>.</li>
+        <li>Utilisez le mode <b>GEOMETRIC DEBUG</b> du viewer pour afficher les IDs de zone et survolez les ic&ocirc;nes du HUD pour les infobulles.</li>
+      </ul>
+
+      <!-- 8. CONDITIONS & PROTOCOLE -->
       <div class="statement-victory-conditions">
         <div class="icon victory"></div>
         <div class="blk">
@@ -66,7 +126,6 @@
         </div>
       </div>
 
-      <!-- DEFEAT CONDITIONS -->
       <div class="statement-lose-conditions">
         <div class="icon lose"></div>
         <div class="blk">
@@ -88,7 +147,7 @@
       <div class="title">Entr&eacute;es d'initialisation</div>
       <div class="text">
         <p><span class="statement-lineno">Ligne 1 :</span> 9 entiers <var>role</var>, <var>maxRounds</var>, <var>cols</var>, <var>rows</var>, <var>zoneCount</var>, <var>heroCount</var>, <var>tileCount</var>, <var>recoverRate</var>, <var>reinforcePower</var>.</p>
-        <p><span class="statement-lineno"><var>zoneCount</var> lignes suivantes :</span> <var>zoneId</var>, <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>nNorth</var>, <var>nEast</var>, <var>nSouth</var>, <var>nWest</var>.</p>
+        <p><span class="statement-lineno"><var>zoneCount</var> lignes suivantes (ordre ligne par ligne, <var>zoneId</var> = <var>gy</var> &times; <var>cols</var> + <var>gx</var>) :</span> <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>exitsMask</var> (cha&icirc;ne binaire 4 bits <const>NESO</const>, <const>1</const>=passage, <const>0</const>=mur).</p>
         <p><span class="statement-lineno"><var>heroCount</var> lignes suivantes :</span> <var>initHeroId</var>, <var>archetype</var>, <var>totalGems</var>, <var>freeMove</var>, <var>meleeTier</var>, <var>rangedTier</var>, <var>heroArmor</var>, <var>exertMelee</var>, <var>exertRanged</var>.</p>
         <p><span class="statement-lineno"><var>tileCount</var> lignes suivantes :</span> <var>initTileId</var>, <var>unitType</var>, <var>maxModels</var>, <var>maxHp</var>, <var>tileArmor</var>, <var>atkPower</var>, <var>atkRange</var>, <var>movePts</var>, <var>reinforceCost</var>.</p>
       </div>
@@ -104,12 +163,15 @@
       </div>
     </div>
     <div class="blk">
-      <div class="title">Sortie pour un tour</div>
+      <div class="title">Sortie &amp; Contraintes</div>
       <div class="text">
-        <p><span class="statement-lineno">Une seule ligne</span> s&eacute;par&eacute;e par des points-virgules :</p>
-        <ul>
-          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action>, <action>MOVE <var>heroId</var> <var>zoneId</var></action>, <action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action>, <action>MANIP <var>heroId</var></action> (hutte/coffre/captive/objet au sol), <action>DROP <var>heroId</var></action> (<const>0</const> gemme), <action>WAIT</action></li>
-        </ul>
+        <p><span class="statement-lineno">Une seule ligne</span> d'ordres s&eacute;par&eacute;s par des points-virgules (<action>MSG <var>texte</var></action> optionnel).</p>
+        <const>20</const> &le; <var>zoneCount</var> &le; <const>24</const><br>
+        <const>2</const> &le; <var>heroCount</var> &le; <const>3</const><br>
+        <const>6</const> &le; <var>tileCount</var> &le; <const>8</const><br>
+        <const>10</const> &le; <var>maxRounds</var> &le; <const>11</const><br>
+        Temps premier tour &le; <const>1000</const> ms<br>
+        Temps par tour &le; <const>50</const> ms
       </div>
     </div>
   </div>

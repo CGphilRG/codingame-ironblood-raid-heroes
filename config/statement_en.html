@@ -1,9 +1,14 @@
 <div class="statement-body">
-  <!-- GOAL -->
+  <!-- 1. OVERVIEW -->
   <div class="statement-section statement-goal">
-    <h1><span class="icon icon-goal">&nbsp;</span><span>The Goal</span></h1>
+    <h1><span class="icon icon-goal">&nbsp;</span><span>1. Overview</span></h1>
     <div class="statement-goal-content">
-      Solo Optimization puzzle. Command an asymmetric squad of <b>Heroes</b> raiding a fortified dark-fantasy village across interconnected <b>Zones</b>: locate and rescue the hidden <b>Captive</b>, defeat the <b>Sanctum Boss</b>, and extract alive via the <b>Exit</b> before rounds expire—while maximizing your remaining gem stamina, kills, treasures, and speed!
+      <p><b>Captives Raid: Heroes</b> is a solo optimization puzzle where you command an asymmetric squad of <b>Heroes</b> infiltrating a fortified dark-fantasy village held by an AI <b>Overlord</b>.</p>
+      <ul>
+        <li><b>Role &amp; Opponent:</b> You control the Hero squad (<var>heroCount</var> = <const>2</const> or <const>3</const> units); the Overlord AI defends using roving minions and a <b>Sanctum Boss</b>.</li>
+        <li><b>Objective:</b> Search village Huts to locate and carry the hidden <b>Captive</b>, eliminate the <b>Sanctum Boss</b>, and extract alive into the <b>Exit</b> zone before rounds expire—maximizing speed, remaining stamina gems, kills, and looted chests.</li>
+        <li><b>Duration:</b> Each scenario lasts <const>10</const> or <const>11</const> rounds (<var>maxRounds</var>).</li>
+      </ul>
     </div>
   </div>
 
@@ -11,78 +16,170 @@
   <div class="statement-section statement-rules">
     <h1><span class="icon icon-rules">&nbsp;</span><span>Rules</span></h1>
     <div class="statement-rules-content">
-      <p>The scenario plays over <const>10</const> or <const>11</const> rounds. Each round consists of your <b>Hero Turn</b> followed immediately by the <b>Overlord AI Turn</b>.</p>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Planar Zones &amp; Line of Sight</h3>
+      <!-- 2. BOARD -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">2. Board: Zones vs. River Tiles</h3>
+      <p>Do not confuse <b>Zones</b> with <b>River Tiles</b>:</p>
       <ul>
-        <li>The arena is a grid graph of <var>zoneCount</var> planar <b>Zones</b> connected by passable cardinal passages (<const>nNorth</const>, <const>nEast</const>, <const>nSouth</const>, <const>nWest</const>; <const>-1</const> indicates a wall or boundary).</li>
-        <li>All figures inside the same zone are engaged together. Each zone also has a <b>Zone Saturation</b> occupancy cap based on miniature base size: at most <const>5</const> total living models (Heroes + enemies) in a <b>Hut</b> (<var>zoneType</var> = <const>1</const>) and <const>6</const> in open zones. No model may enter or be placed in a saturated zone.</li>
-        <li><b>Line of Sight (LoS):</b> Two zones have symmetric LoS if they are the same zone, directly connected neighbors, or separated by exactly one shared intermediate neighbor <var>mid</var> where neither the origin, <var>mid</var>, nor the target zone is a closed <b>Hut</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li><b>Zone:</b> A room or courtyard node on the <var>cols</var> &times; <var>rows</var> map grid (<var>zoneId</var> = <var>gy</var> &times; <var>cols</var> + <var>gx</var>). Connected zones allow movement along cardinal passages (north, east, south, west) given by the 4-bit binary <var>exitsMask</var> (<const>1</const> = open passage, <const>0</const> = wall).</li>
+        <li><b>River Tile:</b> A command card in the Overlord's bottom queue (the <b>Runic River</b>), representing an Overlord troop group or <const>EVENT</const> trigger—not a map location.</li>
+        <li><b>Zone Saturation:</b> Every zone has a strict maximum capacity of living <b>units</b> (Heroes + enemies combined). A unit cannot enter or spawn into a saturated zone.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Hero Gem Economy &amp; Wounds</h3>
+      <table style="border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: left;">Zone Type (<var>zoneType</var>)</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Capacity</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Line of Sight</th>
+            <th style="border: 1px solid #94a3b8; padding: 6px; text-align: left;">Role &amp; Visual Cue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F3F0; <b>Courtyard</b> (<const>0</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> units</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Open</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Open paved courtyard; may hold a Treasure Chest.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F6D6; <b>Hut</b> (<const>1</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>5</const> units</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Blocked</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">One Hut hides the Captive. Bright brazier = unsearched; dimmed = searched.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F52E; <b>Sanctum</b> (<const>2</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> units</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Open</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Purple runic chamber where the Sanctum Boss starts.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1F6AA; <b>Exit</b> (<const>3</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> units</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Open</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Blue archway where Heroes start and must extract with the Captive.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">&#x1FA78; <b>Reinforcement</b> (<const>4</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;"><const>6</const> units</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px; text-align: center;">Open</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px;">Crimson pentagram where the Overlord spawns slain minion reinforcements.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 3. UNITS -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">3. Units &amp; Characteristics</h3>
+      <p><b>Hero Archetypes:</b> Exact stats are provided in initialization input; baseline characteristics per archetype:</p>
+      <table style="border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">Archetype</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Gems</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Move</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Melee / Ranged</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Armor</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Max Carry</th>
+            <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">Skill &amp; Starter Item</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>BARBARIAN</b></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>13</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>2</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Red (<const>3</const>) / None (<const>0</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>1</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>8</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>CLEAVE</b> (spill excess melee damage); <i>&Eacute;p&eacute;e Hyborienne</i> (wt <const>2</const>).</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>SCOUT</b></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>12</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>3</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Orange (<const>2</const>) / Yellow (<const>1</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>0</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>6</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>EVASIVE</b> (ignores <const>1</const> Hindrance); <i>Kriss</i> (wt <const>1</const>).</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>MYSTIC</b></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>12</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>2</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Yellow (<const>1</const>) / Red (<const>3</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>0</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>6</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>WARD</b> (on <const>REST</const>, heals <const>1</const> ally fatigue); <i>B&acirc;ton de Mitra</i> (wt <const>2</const>).</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>HUNTRESS</b></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>12</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>2</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;">Orange (<const>2</const>) / Orange (<const>2</const>)</td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>1</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px; text-align: center;"><const>7</const></td>
+            <td style="border: 1px solid #94a3b8; padding: 5px;"><b>GUARD</b> (<const>+1</const> armor to allies in zone); <i>Arc bossonien</i> (wt <const>2</const>).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><b>Overlord Units:</b> Linked to River Tiles (<const>GUARD</const>: <const>2</const> units, <const>2</const> HP, Armor <const>1</const>, Atk <const>3</const> Melee; <const>ARCHER</const>: <const>2</const> units, <const>1</const> HP, Armor <const>0</const>, Atk <const>3</const> Ranged; <const>BEAST</const>: <const>2</const> units, <const>2</const> HP, Armor <const>0</const>, Atk <const>2</const> Melee, Move <const>3</const>; <const>BRUTE</const>: <const>1</const> unit, <const>5</const> HP, Armor <const>2</const>, Atk <const>4</const> Melee; <const>BOSS</const>: <const>1</const> unit, <const>10</const> HP, Armor <const>2</const>, Atk <const>4</const> Ranged LoS).</p>
+
+      <!-- 4. ORDER OF EVENTS -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">4. Order of Events</h3>
       <ul>
-        <li>Every Hero shares a single pool of stamina/health <b>gems</b> distributed across three zones: <var>reserve</var> (spendable), <var>fatigue</var> (spent, recoverable), and <var>wounds</var> (permanently lost).</li>
-        <li>Each point of unblocked enemy damage moves <const>1</const> gem permanently into <var>wounds</var> (drained from <var>reserve</var> first, then <var>fatigue</var>). When <var>reserve</var> + <var>fatigue</var> reaches <const>0</const>, the Hero dies and drops the Captive in their current zone if carrying her.</li>
+        <li><b>Step 1 &mdash; Your Hero Turn:</b> Stances resolve first (<const>ACTIVE</const> or <const>REST</const>, recovering stamina gems from <var>fatigue</var> to <var>reserve</var>), followed by your ordered <action>MOVE</action>, <action>MELEE</action>, <action>RANGED</action>, <action>MANIP</action>, and <action>DROP</action> commands.</li>
+        <li><b>Step 2 &mdash; Victory Check:</b> If the Boss is slain and an alive Hero carrying the Captive stands in the <const>EXIT</const> zone, you win immediately.</li>
+        <li><b>Step 3 &mdash; Overlord AI Turn:</b> The Overlord recovers <var>recoverRate</var> gems, optionally dredges a dead tile (<const>2</const> gems), and activates <const>0..2</const> River tiles to move/attack with its units or trigger <const>EVENT</const> reinforcements.</li>
+        <li><b>Step 4 &mdash; End-of-Round Check:</b> If all Heroes are eliminated or <var>round</var> reaches <var>maxRounds</var> without extraction, the Overlord wins.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Stances, Exertion Limits &amp; Hindrance</h3>
+      <!-- 5. COMBAT & MOVEMENT -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">5. Combat, Movement, Loot &amp; Encumbrance</h3>
       <ul>
-        <li>At the start of your turn, choose a stance per Hero via <action>STANCE <var>heroId</var> <var>ACTIVE|REST</var></action> (defaults to <const>ACTIVE</const>):
-          <ul>
-            <li><b>ACTIVE:</b> Recovers <const>2</const> (+ <const>1</const> per fallen ally) gems from <var>fatigue</var> to <var>reserve</var>, grants <var>freeMove</var> free movement points (reduced by encumbrance: <const>-1</const> at threshold, <const>-2</const> at max weight), and allows all actions.</li>
-            <li><b>REST:</b> Recovers <const>5</const> (+ <const>1</const> per fallen ally) gems from <var>fatigue</var> to <var>reserve</var> and grants <const>+1</const> bonus Armor against enemy attacks until next round, but allows no movement, attacks, or manipulation.</li>
-          </ul>
-        </li>
+        <li><b>Movement &amp; Hindrance:</b> Moving one connected step costs <const>1</const> + <var>K</var> movement points, where <var>K</var> is the number of awake enemies (<var>slumbering</var> = <const>0</const>) in the origin zone (<const>SCOUT</const> ignores <const>1</const>). Steps draw from <var>freeMove</var> first, then <var>reserve</var> gems.</li>
+        <li><b>Line of Sight (LoS):</b> Two zones have symmetric LoS if they are the same zone, directly connected neighbors, or separated by exactly one shared intermediate neighbor <var>mid</var> where neither the origin, <var>mid</var>, nor target is a <b>Hut</b> (<var>zoneType</var> = <const>1</const>).</li>
+        <li><b>Deterministic 3-Tier Combat:</b> Spending <var>gems</var> generates hits by weapon tier: <b>Yellow (<const>1</const>):</b> <var>gems</var> + (<const>1</const> if <var>gems</var> &ge; <const>3</const>); <b>Orange (<const>2</const>):</b> <var>gems</var> &times; <const>2</const>; <b>Red (<const>3</const>):</b> <var>gems</var> &times; <const>3</const>. Damage dealt = max(<const>0</const>, <var>hits</var> &minus; target <var>armor</var>).</li>
         <li><b>Exertion Limits:</b> Per turn, each Hero may spend at most <const>2</const> <var>reserve</var> gems on <action>MOVE</action>, <const>2</const> on <action>MANIP</action>, <var>exertMelee</var> on <action>MELEE</action>, and <var>exertRanged</var> on <action>RANGED</action>.</li>
-        <li><b>Hindrance:</b> Leaving a zone containing <var>K</var> awake enemy figures (<var>slumbering</var> = <const>0</const>) costs <const>1</const> + <var>K</var> movement points instead of <const>1</const> (the <const>SCOUT</const>'s <const>EVASIVE</const> skill ignores <const>1</const> enemy). Movement draws from <var>freeMove</var> first, then <var>reserve</var> gems.</li>
+        <li><b>Chests, Loot &amp; Encumbrance:</b> Opening a Chest (<action>MANIP</action>, <const>1</const> gem, <const>+50</const> score) yields Hyborian loot: <b>Potion de vie</b> (wt <const>0</const>, restores <const>2</const> gems), <b>Armure de cuir</b> (wt <const>2</const>, <const>+1</const> armor), <b>Cotte de maille</b> (wt <const>3</const>, <const>+2</const> armor), <b>Hache de bataille</b> (wt <const>3</const>, <const>+1</const> melee tier), <b>Arbal&egrave;te</b> (wt <const>3</const>, <const>+1</const> ranged tier), or <b>Orbe explosif</b> (wt <const>1</const>, <const>2</const> AoE damage on <action>DROP</action>). Encumbrance starts at <var>maxWeight</var><const>-2</const> (<const>-1</const> free move, <const>-2</const> at <var>maxWeight</var>; <b>Captive</b> = wt <const>3</const>).</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Deterministic 3-Tier Combat &amp; Hero Skills</h3>
+      <!-- 6. ECONOMY -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">6. Hero Stamina &amp; Overlord Economy</h3>
       <ul>
-        <li>Spending <var>gems</var> on <action>MELEE</action> or <action>RANGED</action> generates deterministic hits by weapon tier: <b>Yellow (<const>1</const>):</b> <var>gems</var> + (<const>1</const> if <var>gems</var> &ge; <const>3</const>); <b>Orange (<const>2</const>):</b> <var>gems</var> &times; <const>2</const>; <b>Red (<const>3</const>):</b> <var>gems</var> &times; <const>3</const>. Damage dealt = max(<const>0</const>, <var>hits</var> &minus; target <var>armor</var>).</li>
-        <li><b>Skills:</b> <const>BARBARIAN</const> (<b>CLEAVE</b>: excess melee damage spills to another enemy in the same zone), <const>SCOUT</const> (<b>EVASIVE</b>: ignores <const>1</const> Hindrance), <const>MYSTIC</const> (<b>WARD</b>: on <const>REST</const>, restores <const>1</const> fatigue gem to an ally in the same zone), <const>HUNTRESS</const> (<b>GUARD</b>: grants <const>+1</const> armor to allies in the same zone).</li>
-        <li><b>Chests, Loot &amp; Encumbrance:</b> Each Hero starts with a signature Hyborian weapon in their inventory (<const>BARBARIAN</const>: <i>&Eacute;p&eacute;e Hyborienne</i> wt <const>2</const>, <const>SCOUT</const>: <i>Kriss</i> wt <const>1</const>, <const>MYSTIC</const>: <i>B&acirc;ton de Mitra</i> wt <const>2</const>, <const>HUNTRESS</const>: <i>Arc bossonien</i> wt <const>2</const>). Opening a Chest (<action>MANIP <var>heroId</var></action>, <const>1</const> reserve gem, <const>+50</const> score) yields loot from the Hyborian equipment table: <b>Potion de vie</b> (wt <const>0</const>, restores <const>2</const> wounds/gems), <b>Armure de cuir</b> (wt <const>2</const>, <const>+1</const> armor), <b>Cotte de maille</b> (wt <const>3</const>, <const>+2</const> armor), <b>Hache de bataille</b> (wt <const>3</const>, <const>+1</const> melee tier), <b>Arbal&egrave;te</b> (wt <const>3</const>, <const>+1</const> ranged tier), or <b>Orbe explosif</b> (wt <const>1</const>, deals <const>2</const> AoE damage when dropped via <action>DROP</action>). Max carry weight is <const>8</const> (<const>BARBARIAN</const>), <const>7</const> (<const>HUNTRESS</const>), or <const>6</const> (<const>SCOUT</const>/<const>MYSTIC</const>), with encumbrance penalty starting at <var>maxWeight</var><const>-2</const> (<b>Captive</b> = wt <const>3</const>). Use <action>DROP <var>heroId</var></action> (<const>0</const> gems) to drop your heaviest item onto the zone.</li>
+        <li><b>Hero Gem Pool:</b> Each Hero's total gems are split into <var>reserve</var> (spendable), <var>fatigue</var> (spent, recoverable), and <var>wounds</var> (permanently lost). Unblocked enemy damage moves gems to <var>wounds</var> (<var>reserve</var> first, then <var>fatigue</var>); at <const>0</const> remaining gems, the Hero dies and drops the Captive in their zone.</li>
+        <li><b>Stances (<action>STANCE <var>heroId</var> <var>ACTIVE|REST</var></action>):</b> <const>ACTIVE</const> recovers <const>2</const> (+ <const>1</const>/dead ally) gems and grants <var>freeMove</var> (minus encumbrance); <const>REST</const> recovers <const>5</const> (+ <const>1</const>/dead ally) gems and grants <const>+1</const> Armor until next round, allowing no movement, attacks, or manipulation.</li>
+        <li><b>Overlord Economy:</b> The Overlord tracks <var>overlordReserve</var> and <var>overlordFatigue</var>, recovering <var>recoverRate</var> gems each turn, paying each activated River tile's 1-based <var>slotCost</var> (<const>1..tileCount</var>) before sliding that tile to the rightmost slot.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Overlord AI &amp; The Runic River</h3>
+      <!-- 7. ACTIONS & VIEWER -->
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">7. Available Actions &amp; Viewer</h3>
       <ul>
-        <li>Each round, the Overlord recovers <var>recoverRate</var> gems, optionally dredges a defeated tile (<const>2</const> gems), and activates <const>0</const> to <const>2</const> River tiles paying each tile's current <var>slotCost</var> (<const>1..tileCount</var>), sliding the activated tile to the rightmost slot.</li>
-        <li>When the <const>EVENT</const> tile activates, up to <var>reinforcePower</var> reinforcement points can respawn slain minions on <var>zoneType</var> = <const>4</const> zones.</li>
+        <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action> &mdash; Set stance before acting (defaults to <const>ACTIVE</const>).</li>
+        <li><action>MOVE <var>heroId</var> <var>zoneId</var></action> &mdash; Move one open connected step toward an unsaturated zone.</li>
+        <li><action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action> &mdash; Strike an enemy in the same zone.</li>
+        <li><action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action> &mdash; Shoot an enemy within Line of Sight.</li>
+        <li><action>MANIP <var>heroId</var></action> (<const>1</const> gem) &mdash; Search an unsearched Hut, pick up the Captive / ground item, or open a Chest.</li>
+        <li><action>DROP <var>heroId</var></action> (<const>0</const> gems) &mdash; Drop heaviest carried gear to shed weight (or detonate <i>Orbe explosif</i>).</li>
+        <li><action>WAIT</action> &mdash; End the turn with no further actions.</li>
+        <li>Invalid preconditions are safely ignored; use the viewer's <b>RENDER MODE</b> toggle for <b>GEOMETRIC DEBUG</b> (zone IDs &amp; badges) and hover HUD icons for tooltips.</li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Unexecutable Actions &amp; Viewer</h3>
-      <ul>
-        <li>Syntactically valid commands whose preconditions fail (moving across a wall, exceeding exertion/reserve, attacking out of range/LoS, or <action>MANIP</action> on an empty zone) are safely ignored with a summary message.</li>
-        <li>Use the viewer's <b>RENDER MODE</b> toggle to switch between <b>RPG SPRITES</b> (clean tabletop view) and <b>GEOMETRIC DEBUG</b> (reveals zone IDs, <const>HUT?</const>/<const>HUT(ok)</const>/<const>REINF</const>/<const>EXIT</const>/<const>SANCTUM</const> tags, and unit reserve/HP badges).</li>
-      </ul>
-
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Zone &amp; Visual Legend</h3>
-      <ul>
-        <li>&#x1F3F0; <b>Courtyard (<var>zoneType</var> = <const>0</const>):</b> Open stone courtyard; capacity <const>6</const> models, allows Line of Sight.</li>
-        <li>&#x1F6D6;&#x1F525; <b>Hut (<var>zoneType</var> = <const>1</const>):</b> Wooden timber hut; capacity <const>5</const> models, blocks Line of Sight across walls. A bright brazier torch indicates an unsearched Hut; a dimmed torch marks it searched.</li>
-        <li>&#x1F52E; <b>Sanctum (<var>zoneType</var> = <const>2</const>):</b> Purple runic Sanctum where the Sanctum Boss starts; capacity <const>6</const> models.</li>
-        <li>&#x1F6AA; <b>Exit (<var>zoneType</var> = <const>3</const>):</b> Blue extraction archway used by Heroes to escape with the Captive; capacity <const>6</const> models.</li>
-        <li>&#x1FA78; <b>Reinforcement (<var>zoneType</var> = <const>4</const>):</b> Crimson spawn pentagram where slain Overlord minions return via <action>EVENT</action> reinforcements; capacity <const>6</const> models.</li>
-        <li>&#x1F4E6;&#x1F451; <b>Props, Captive &amp; Action Icons:</b> Closed/open chests track loot; the golden-ringed <b>Captive</b> medallion appears when dropped or carried; &#x2694;&#xFE0F; <b>Crossed Steel Blades</b> mark a Melee strike, a &#x1F3F9; <b>Flaming Bolt</b> marks a Ranged attack, and a &#x1F48E; <b>Glowing Emerald Gem</b> marks Gem Recovery, <action>MANIP</action>, or <action>REINFORCE</action>.</li>
-        <li>&#x1F537;&#x1F7E1;&#x1FA78;&#x1F6E1;&#xFE0F; <b>Hero &amp; Overlord Card Icons (Hover for Live Tooltips):</b> On <b>Hero</b> portraits: Blue Gem = Reserve, Amber Gem = Fatigue, Blood Drop = Wounds/Total, Shield = Armor, Winged Boot = FreeMove, Swords = Exertion (Melee/Ranged); carrying the Captive adds her golden badge and gear adds a yellow tag. On the <b>Overlord</b> panel: Red Gem = Reserve, Amber Gem = Fatigue, Emerald Arrow = +Recovery/Turn, Lightning = Activations (/2), Arcane Star = Reinforce Points, Crown = Boss HP, plus the <const>10</const>&ndash;<const>11</const> round <b>Turn Track</b> (Overlord wins at end of final round).</li>
-      </ul>
-
-      <!-- VICTORY CONDITIONS -->
+      <!-- 8. VICTORY / DEFEAT / PROTOCOL / CONSTRAINTS / CREDITS -->
       <div class="statement-victory-conditions">
         <div class="icon victory"></div>
         <div class="blk">
           <div class="title">Victory Conditions</div>
           <div class="text">
             <ul style="padding-bottom:0">
-              <li>Find the Captive inside one of the Huts (<action>MANIP</action>), slay the Sanctum Boss, and have an alive Hero carrying the Captive reach the Exit (<var>zoneType</var> = <const>3</const>) within <var>maxRounds</var> rounds.</li>
-              <li><b>Score Criterion:</b> <const>1000</const> + <const>120</const> &times; remaining rounds + <const>20</const> &times; remaining Hero gems + <const>20</const> &times; enemies slain + <const>50</const> &times; chests looted.</li>
+              <li>Locate the Captive inside a Hut, slay the Sanctum Boss, and have an alive Hero carrying the Captive reach the Exit (<var>zoneType</var> = <const>3</const>) within <var>maxRounds</var> rounds.</li>
+              <li><b>Score:</b> <const>1000</const> + <const>120</const> &times; remaining rounds + <const>20</const> &times; remaining Hero gems + <const>20</const> &times; enemies slain + <const>50</const> &times; chests looted.</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- DEFEAT CONDITIONS -->
       <div class="statement-lose-conditions">
         <div class="icon lose"></div>
         <div class="blk">
@@ -105,7 +202,7 @@
       <div class="title">Initialization Input</div>
       <div class="text">
         <p><span class="statement-lineno">Line 1:</span> 9 space-separated integers <var>role</var>, <var>maxRounds</var>, <var>cols</var>, <var>rows</var>, <var>zoneCount</var>, <var>heroCount</var>, <var>tileCount</var>, <var>recoverRate</var>, <var>reinforcePower</var>.</p>
-        <p><span class="statement-lineno">Next <var>zoneCount</var> lines:</span> 8 space-separated integers <var>zoneId</var>, <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>nNorth</var>, <var>nEast</var>, <var>nSouth</var>, <var>nWest</var>.</p>
+        <p><span class="statement-lineno">Next <var>zoneCount</var> lines (row-major order, <var>zoneId</var> = <var>gy</var> &times; <var>cols</var> + <var>gx</var>):</span> 3 integers and a 4-bit binary string: <var>gx</var>, <var>gy</var>, <var>zoneType</var>, <var>exitsMask</var> (<const>NESW</const> bits: <const>1</const> = open passage, <const>0</const> = wall; e.g. <const>1110</const>).</p>
         <p><span class="statement-lineno">Next <var>heroCount</var> lines:</span> 9 space-separated values <var>initHeroId</var>, <var>archetype</var>, <var>totalGems</var>, <var>freeMove</var>, <var>meleeTier</var>, <var>rangedTier</var>, <var>heroArmor</var>, <var>exertMelee</var>, <var>exertRanged</var>.</p>
         <p><span class="statement-lineno">Next <var>tileCount</var> lines:</span> 9 space-separated values <var>initTileId</var>, <var>unitType</var>, <var>maxModels</var>, <var>maxHp</var>, <var>tileArmor</var>, <var>atkPower</var>, <var>atkRange</var>, <var>movePts</var>, <var>reinforceCost</var>.</p>
       </div>
@@ -116,33 +213,26 @@
         <p><span class="statement-lineno">Line 1:</span> 5 space-separated integers <var>round</var>, <var>captiveState</var>, <var>captiveZone</var> (<const>-1</const> while hidden), <var>overlordReserve</var>, <var>overlordFatigue</var>.</p>
         <p><span class="statement-lineno">Next <var>heroCount</var> lines:</span> 8 space-separated integers <var>heroId</var>, <var>alive</var>, <var>heroZone</var>, <var>reserve</var>, <var>fatigue</var>, <var>wounds</var>, <var>stance</var>, <var>carrying</var>.</p>
         <p><span class="statement-lineno">Next <var>tileCount</var> lines:</span> 5 space-separated integers <var>tileId</var>, <var>slotCost</var>, <var>tileState</var>, <var>dredged</var>, <var>aliveModels</var>.</p>
-        <p><span class="statement-lineno">Next line:</span> an integer <var>activeEnemyCount</var>, followed by <var>activeEnemyCount</var> lines of 5 integers: <var>enemyId</var>, <var>enemyTileId</var>, <var>enemyZone</var>, <var>enemyHp</var>, <var>slumbering</var>.</p>
-        <p><span class="statement-lineno">Next line:</span> an integer <var>poiCount</var>, followed by <var>poiCount</var> lines of 3 integers: <var>poiZone</var>, <var>poiKind</var> (<const>0</const>=Hut, <const>1</const>=Chest), <var>poiState</var>.</p>
+        <p><span class="statement-lineno">Next line:</span> <var>activeEnemyCount</var>, followed by <var>activeEnemyCount</var> lines of 5 integers: <var>enemyId</var>, <var>enemyTileId</var>, <var>enemyZone</var>, <var>enemyHp</var>, <var>slumbering</var>.</p>
+        <p><span class="statement-lineno">Next line:</span> <var>poiCount</var>, followed by <var>poiCount</var> lines of 3 integers: <var>poiZone</var>, <var>poiKind</var> (<const>0</const>=Hut, <const>1</const>=Chest), <var>poiState</var>.</p>
       </div>
     </div>
     <div class="blk">
       <div class="title">Output for One Game Turn</div>
       <div class="text">
-        <p><span class="statement-lineno">A single line</span> containing semicolon-separated commands executed in order:</p>
-        <ul>
-          <li><action>STANCE <var>heroId</var> <var>ACTIVE</var>|<var>REST</var></action> to set a Hero's stance before actions.</li>
-          <li><action>MOVE <var>heroId</var> <var>zoneId</var></action> to move one connected zone step.</li>
-          <li><action>MELEE <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to strike an enemy in the same zone.</li>
-          <li><action>RANGED <var>heroId</var> <var>enemyId</var> <var>gems</var></action> to shoot an enemy in Line of Sight.</li>
-          <li><action>MANIP <var>heroId</var></action> (<const>1</const> gem) to search an unsearched Hut, pick up a dropped Captive or ground item, or open a Chest (heals <const>2</const> or equips Sword/Shield).</li>
-          <li><action>DROP <var>heroId</var></action> (<const>0</const> gems) to drop carried gear onto the current zone to free weight for the Captive.</li>
-          <li><action>WAIT</action> to end the turn without further action.</li>
-        </ul>
-        <p>Example: <action>STANCE 0 ACTIVE; MOVE 0 5; MANIP 0; STANCE 1 ACTIVE; MOVE 1 7; MELEE 1 6 3; MSG Strike!</action></p>
-        <p>You may optionally append <action>MSG <var>text</var></action> to display a message in the viewer.</p>
+        <p><span class="statement-lineno">A single line</span> containing semicolon-separated commands (e.g. <action>STANCE 0 ACTIVE; MOVE 0 5; MANIP 0; MELEE 1 6 3; MSG Strike!</action>).</p>
+        <p>You may optionally append <action>MSG <var>text</var></action> to display a viewer message.</p>
       </div>
     </div>
     <div class="blk">
       <div class="title">Constraints</div>
       <div class="text">
-        <const>20</const> &le; <var>zoneCount</var> &le; <const>24</const>, <const>2</const> &le; <var>heroCount</var> &le; <const>3</const>, <const>6</const> &le; <var>tileCount</var> &le; <const>8</const><br>
+        <const>20</const> &le; <var>zoneCount</var> &le; <const>24</const><br>
+        <const>2</const> &le; <var>heroCount</var> &le; <const>3</const><br>
+        <const>6</const> &le; <var>tileCount</var> &le; <const>8</const><br>
         <const>10</const> &le; <var>maxRounds</var> &le; <const>11</const><br>
-        Response time first turn &le; <const>1000</const> ms, per turn &le; <const>50</const> ms
+        Response time first turn &le; <const>1000</const> ms<br>
+        Response time per turn &le; <const>50</const> ms
       </div>
     </div>
   </div>
